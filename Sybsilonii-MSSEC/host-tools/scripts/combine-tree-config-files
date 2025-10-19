@@ -1,0 +1,65 @@
+#! /bin/sh
+
+this_filepath="$0"							&& readonly this_filepath
+this_filedir="${this_filepath%/*}"		&& readonly this_filedir
+this_filename="${this_filepath##*/}"	&& readonly this_filename
+
+if test $# -le 4 -o "$1" = "-h" -o "$1" = "--help"
+then
+	>&2 echo "$this_filename: ERROR: Usage: $this_filename <srcdir> <basedir> <arch> <cpu> <toolchain> [file_1 .. file_n]"
+	exit 100
+fi
+
+srcdir=$1
+basedir=$2
+arch=$3
+cpu=$4
+toolchain=$5
+
+. ${this_filedir}/functions
+
+if test "$arch" = "-"
+then
+	>&2 echo "$this_filename: ERROR: The target architecture must be specified."
+	exit 100
+fi
+
+if test "$cpu" != "-"
+then
+	check_valid_cpu $basedir $arch $cpu
+fi
+
+check_basedir_access $basedir
+check_valid_arch $srcdir $arch
+
+test "$cpu" = "-" && unset cpu
+test "$toolchain" = "-" && toolchain=gnu
+
+shift 5
+
+test -z "$cpu" && cpu=
+
+>&2 echo "Files supplied directly: $*"
+>&2 echo "Configuration files processed:"
+>&2 echo "-----------------------------------------------------------------------------"
+
+find $* \
+	${srcdir}/configurations/defaults \
+	${srcdir}/configurations/${toolchain}_defaults \
+	${srcdir}/architectures/${arch}/configurations/defaults \
+	${srcdir}/architectures/${arch}/configurations/${toolchain}_defaults \
+	${srcdir}/architectures/${arch}/configurations/${cpu:-defaults} \
+	${srcdir}/architectures/${arch}/configurations/${cpu:-defaults}_${toolchain} \
+ -type f 2>/dev/null |
+	sort |
+	uniq |
+while read conf_file
+do
+	>&2 echo $conf_file
+	cat $conf_file
+done
+
+test $? -eq 0 && >&2 echo "$this_filename: DONE: Completed successfully." || \
+	>&2 echo "$this_filename: Operation failed (error code $?)."
+
+exit 0

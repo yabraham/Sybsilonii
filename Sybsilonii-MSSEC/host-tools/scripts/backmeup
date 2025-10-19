@@ -1,0 +1,338 @@
+#! /bin/sh
+
+########################################################################################################
+## BackMeUp - Make backup iof the working project or subprojects into a backup host directory         ##
+## Written by Yaniv Abraham <yaniv.abraham@yahoo.com>                                                 ##
+########################################################################################################
+
+SCRIPT_NAME="`basename $0`"
+BACKUP_BASE="`dirname $0`/../.."
+BACKUPSCR_CONFFILE="${BACKUP_BASE}/configurations/scripts/${SCRIPT_NAME}.conf"
+BACKUP_BASE="`readlink -e $BACKUP_BASE`"
+
+options_showdir=no
+options_addvertag=no
+
+tar --help > /dev/null 2>&1
+status_code=$?
+
+cd $BACKUP_BASE 2>/dev/null || exit 1
+
+if [ ! $status_code -eq 0 ]; then
+	echo "${SCRIPT_NAME}: ERROR: Sorry, but the 'tar' utility is not available on this system!"
+	exit 20
+fi
+
+if test -r ${BACKUPSCR_CONFFILE}; then
+	. ./${BACKUPSCR_CONFFILE}
+else
+	echo "${SCRIPT_NAME}: ERROR: Could not read the required configuration file '$BACKUPSCR_CONFFILE'."
+	exit 10
+fi
+
+if test -z "${BACKUP_BASEDIR}"; then
+	echo "${SCRIPT_NAME}: ERROR: The variable BACKUP_BASEDIR is not defined in the configurtion file."
+	exit 11
+fi
+
+if test -z "${BACKUP_TARGET}"; then
+	echo "${SCRIPT_NAME}: ERROR: The variable BACKUP_TARGET is not defined in the configurtion file."
+	exit 11
+fi
+
+PARENTDIR=$BACKUP_BASE/../
+if test "$BACKUP_BASE" = "/"; then
+	PARENTDIR=/
+fi
+
+local_backup=yes
+cloud_backup=yes
+cloud_scp=yes
+verify_repo=yes
+
+BACKUP_BASE_S=
+while test -n "$1"; do
+	case $1 in
+		"-showdir" | "--showdir" )
+			options_showdir=yes
+			;;
+		"-addvertag" | "--addvertag" )
+			options_addvertag=yes
+			;;
+		"-novertag" | "-n-overtag" )
+			options_addvertag=no
+			;;
+		"-help"  | "--help" | "-h" )
+			echo "Usage: ${SCRIPT_NAME} [-showdir] [-addvertag|-novertag|-nocloud] [-f|-file backup_target] [subproject_base]"
+			echo "(project_base defaults to the current directory)."
+			exit 0
+			;;
+		"-f" | "--file" | "-file" )
+			shift 1
+			BACKUP_TARGET=$1
+			shift 1
+			;;
+		"-nocloud")
+			echo "NOTICE: Skipping cloud backup as requested."
+			cloud_backup=no
+			;;
+		"-noscp")
+			echo "NOTICE: Skipping SCP remote backup as requested."
+			cloud_scp=no
+			;;
+		"-nolocal")
+			echo "NOTICE: Skipping local backup as requested."
+			local_backup=no
+			;;
+		"-noverify")
+			echo "NOTICE: Skipping hg repo verification as requested."
+			verify_repo=no
+			;;
+		*)
+			test -n "${BACKUP_BASE_S}" && BACKUP_BASE_S="${BACKUP_BASE_S} $1" || BACKUP_BASE_S="$1"
+			PARENTDIR=$PWD
+			;;
+	esac
+	shift
+done
+
+test "${BACKUP_BASE_S}" = "." && { BACKUP_BASE_S=; PARENTDIR=..; }
+
+ORIG_BACKUP_TARGET=$BACKUP_TARGET
+BACKUP_TARGET="`dirname ${BACKUP_TARGET}`/`date +%d-%m-%Y-%H_%M`_`basename ${BACKUP_TARGET}`"
+
+BACKUP_VERSION_TAG=
+if test "$options_addvertag" = "yes"; then
+	echo "dummy" | sed 's/./_/' > /dev/null 2>&1 || \
+		{ echo "${SCRIPT_NAME}: ERROR: Sorry, but the 'sed' utility is not available on this system!"; exit 20; }
+	echo "dummy" | cat - > /dev/null 2>&1 || \
+		{ echo "${SCRIPT_NAME}: ERROR: Sorry, but the 'cat' utility is not available on this system!"; exit 20; }
+	if test -n "${BACKUP_VERSION_TAGFILE}" -a -r ${BACKUP_VERSION_TAGFILE}; then
+		BACKUP_VERSION_TAG="_v`cat ${BACKUP_VERSION_TAGFILE} | cut -d '(' -f1`"
+		BACKUP_VERSION_TAG="`echo ${BACKUP_VERSION_TAG}`"
+	fi
+	if test -n "${BACKUP_VERSION_TAG}"; then
+		BACKUP_TARGET=`echo ${BACKUP_TARGET} | sed "s/\.\(.*\)$/${BACKUP_VERSION_TAG}\.\1/g"`
+		ORIG_BACKUP_TARGET=`echo ${ORIG_BACKUP_TARGET} | sed "s/\.\(.*\)$/${BACKUP_VERSION_TAG}\.\1/g"`
+	fi
+fi
+
+num_directories=0
+status_code=0
+for directory in ${BACKUP_BASE_S}; do
+
+	if test ! -e ${PARENTDIR}/${directory}; then
+		echo "${SCRIPT_NAME}: ERROR: The directory '${directory}' you specified does not exist."
+		status_code=100
+	elif test ! -d ${PARENTDIR}/${directory}; then
+		echo "${SCRIPT_NAME}: ERROR: The directory '${directory}' you specified is a file."
+		status_code=100
+	fi
+
+	num_directories=$(($num_directories + 1))
+
+done
+
+test ! $status_code -eq 0 && exit $status_code
+
+echo "Using backup configuration file: ${BACKUPSCR_CONFFILE}"
+
+if test "$verify_repo" = "yes"
+then
+	hg verify
+	status_code=$?
+fi
+
+if test ! $status_code -eq 0; then
+	exit $status_code
+fi
+
+hg summary
+hg branches
+hg paths
+
+rm ${BACKUP_BASE}/tags
+
+status_code=0
+end_status=0
+end_status_code=0
+
+if test "$cloud_backup" != "no"
+then
+	echo "----------------"
+	if test ! -z "${HG_CLOUD_TARGET_1}"; then
+		hg outgoing ${HG_CLOUD_TARGET_1}
+		hg ${HG_CLOUD_TARGET_1_PARAMS} push ${HG_CLOUD_TARGET_1}
+		status_code=$?
+		test $status_code -eq 1 && status_code=0
+		end_status_code=$(($end_status_code + $status_code))
+		echo --------------------------------
+		hg outgoing ${HG_CLOUD_TARGET_1}
+	fi
+	if test ! -z "${HG_CLOUD_TARGET_2}"; then
+		echo
+		hg outgoing ${HG_CLOUD_TARGET_2}
+		hg ${HG_CLOUD_TARGET_2_PARAMS} push ${HG_CLOUD_TARGET_2}
+		status_code=$?
+		test $status_code -eq 1 && status_code=0
+		end_status_code=$(($end_status_code + $status_code))
+		echo --------------------------------
+		hg outgoing ${HG_CLOUD_TARGET_2}
+	fi
+	if test ! -z "${HG_CLOUD_TARGET_3}"; then
+		echo
+		hg outgoing ${HG_CLOUD_TARGET_3}
+		hg ${HG_CLOUD_TARGET_3_PARAMS} push ${HG_CLOUD_TARGET_3}
+		status_code=$?
+		test $status_code -eq 1 && status_code=0
+		end_status_code=$(($end_status_code + $status_code))
+		echo --------------------------------
+		hg outgoing ${HG_CLOUD_TARGET_3}
+	fi
+	if test ! -z "${HG_CLOUD_TARGET_4}"; then
+		echo
+		hg outgoing ${HG_CLOUD_TARGET_4}
+		hg ${HG_CLOUD_TARGET_4_PARAMS} push ${HG_CLOUD_TARGET_4}
+		status_code=$?
+		test $status_code -eq 1 && status_code=0
+		end_status_code=$(($end_status_code + $status_code))
+		echo --------------------------------
+		hg outgoing ${HG_CLOUD_TARGET_4}
+	fi
+	if test ! -z "${HG_CLOUD_TARGET_5}"; then
+		echo
+		hg outgoing ${HG_CLOUD_TARGET_5}
+		hg ${HG_CLOUD_TARGET_5_PARAMS} push ${HG_CLOUD_TARGET_5}
+		status_code=$?
+		test $status_code -eq 1 && status_code=0
+		end_status_code=$(($end_status_code + $status_code))
+		echo --------------------------------
+		hg outgoing ${HG_CLOUD_TARGET_5}
+	fi
+	if test ! -z "${HG_CLOUD_TARGET_6}"; then
+		echo
+		hg outgoing ${HG_CLOUD_TARGET_6}
+		hg ${HG_CLOUD_TARGET_6_PARAMS} push ${HG_CLOUD_TARGET_6}
+		status_code=$?
+		test $status_code -eq 1 && status_code=0
+		end_status_code=$(($end_status_code + $status_code))
+		echo --------------------------------
+		hg outgoing ${HG_CLOUD_TARGET_6}
+	fi
+	status_code=$end_status_code
+fi
+
+echo
+
+if test "$cloud_scp" != "no" -o "$local_backup" != "no"; then
+
+test -z "${BACKUP_BASE_S}" && BACKUP_BASE_S=${BACKUP_BASE}
+
+echo "Creating a backup file: ${BACKUP_TARGET}"
+
+for directory in ${BACKUP_BASE_S}; do
+	echo "Backing up the subproject source tree '`basename ${directory}`'"
+done
+
+if test $num_directories -gt 1; then
+	echo -n "Please wait while backing up multiple subprojects of '`basename ${BACKUP_BASE}`'... "
+else
+	if test -z "${BACKUP_BASE_S}"; then
+		echo -n "Please wait while backing up the project source tree '`basename ${BACKUP_BASE}`'... "
+	else
+		echo -n "Please wait while backing up a subproject of '`basename ${BACKUP_BASE}`'... "
+	fi
+fi
+
+errmsg=`tar -czf ${BACKUP_TARGET} -C ${PARENTDIR} $(basename ${BACKUP_BASE_S}) 2>&1`
+status_code=$?
+sync
+
+if test $status_code -eq 0; then
+	echo "OK"
+else
+	echo "Failed! ($errmsg)"
+	exit 100
+fi
+
+cp $BACKUP_TARGET ${BACKUP_BASE_DIR}/${ORIG_BACKUP_TARGET}
+
+echo "----------------"
+
+ls -lh ${BACKUP_TARGET}
+echo -n "Testing integrity of the backup file '${BACKUP_TARGET}'... "
+errmsg=`tar xOf ${BACKUP_TARGET} 2>&1`
+status_code=$?
+if test $status_code -eq 0; then
+	echo "OK"
+else
+	echo "Failed! ($errmsg)"
+fi
+
+test -n "${BACKUP_TARGET_1}" && cp "${BACKUP_TARGET}" "${BACKUP_TARGET_1}"
+test -n "${BACKUP_TARGET_2}" && cp "${BACKUP_TARGET}" "${BACKUP_TARGET_2}"
+test -n "${BACKUP_TARGET_3}" && cp "${BACKUP_TARGET}" "${BACKUP_TARGET_3}"
+
+fi
+
+(cd ${BACKUP_BASE}; ctags -R)
+
+if test "$cloud_scp" != "no"; then
+test -n "${SCP_BACKUP_TARGET_1}" && echo "scp to ${SCP_BACKUP_TARGET_1}..." && scp "${BACKUP_TARGET}" "${ORIG_BACKUP_TARGET}" "${SCP_BACKUP_TARGET_1}" &
+test -n "${SCP_BACKUP_TARGET_2}" && echo "scp to ${SCP_BACKUP_TARGET_2}..." && scp "${BACKUP_TARGET}" "${ORIG_BACKUP_TARGET}" "${SCP_BACKUP_TARGET_2}" &
+test -n "${SCP_BACKUP_TARGET_3}" && echo "scp to ${SCP_BACKUP_TARGET_3}..." && scp "${BACKUP_TARGET}" "${ORIG_BACKUP_TARGET}" "${SCP_BACKUP_TARGET_3}" &
+wait
+fi
+
+if test -n "${BACKUP_TARGET_1}"; then
+	echo "----------------"
+	ls -lh "${BACKUP_TARGET_1}/$(basename ${BACKUP_TARGET})"
+	echo -n "Testing integrity of the backup file  '${BACKUP_TARGET_1}/$(basename ${BACKUP_TARGET})'... "
+	errmsg=`tar xOf "${BACKUP_TARGET_1}/$(basename ${BACKUP_TARGET})" 2>&1`
+	status_code=$?
+	if test $status_code -eq 0; then
+		echo "OK"
+	else
+		echo "Failed! ($errmsg)"
+	fi
+fi
+
+if test -n "${BACKUP_TARGET_2}"; then
+	echo "----------------"
+	ls -lh "${BACKUP_TARGET_2}/$(basename ${BACKUP_TARGET})"
+	echo -n "Testing integrity of the backup file  '${BACKUP_TARGET_2}/$(basename ${BACKUP_TARGET})'... "
+	errmsg=`tar xOf "${BACKUP_TARGET_2}/$(basename ${BACKUP_TARGET})" 2>&1`
+	status_code=$?
+	if test $status_code -eq 0; then
+		echo "OK"
+	else
+		echo "Failed! ($errmsg)"
+	fi
+fi
+
+if test -n "${BACKUP_TARGET_3}"; then
+	echo "----------------"
+	ls -lh "${BACKUP_TARGET_2}/$(basename ${BACKUP_TARGET})"
+	echo -n "Testing integrity of the backup file  '${BACKUP_TARGET_3}/$(basename ${BACKUP_TARGET})'... "
+	errmsg=`tar xOf "${BACKUP_TARGET_3}/$(basename ${BACKUP_TARGET})" 2>&1`
+	status_code=$?
+	if test $status_code -eq 0; then
+		echo "OK"
+	else
+		echo "Failed! ($errmsg)"
+	fi
+fi
+
+if test $end_status_code -ne 0; then
+	echo "FAILURE: The project '${BACKUP_BASE}' could not be completely backed up (code=$end_status_code) !"
+else
+	echo "SUCCESS: The project '${BACKUP_BASE}' was backed up successfully (code=$end_status_code) !"
+fi
+
+status_code=$end_status_code
+
+if test $status_code -eq 0 -a "$options_showdir" = "yes"; then
+	nautilus ${BACKUP_BASEDIR}
+fi
+
+exit $status_code

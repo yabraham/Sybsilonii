@@ -1,0 +1,1 @@
+-include $(BASEDIR)/architectures/$(ARCH)/makedefs/processor/aliases.mk

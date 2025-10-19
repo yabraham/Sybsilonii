@@ -1,0 +1,10 @@
+
+The Kernel Device Driver Framework (KDDF)
+------------------------------------------------------------------------------------.
+ The Kernel Device Driver Framework (KDDF) is the kernel device driver's interface
+ to the kernel Hardware Abstract Layer (HAL) and other device access and control
+ functionality services provided by the kernel.
+ The KDDF allows for the development of portable (within the Sysilonii OS) device
+ drivers and other system software that is independent of a particular version of
+ the OS.
+

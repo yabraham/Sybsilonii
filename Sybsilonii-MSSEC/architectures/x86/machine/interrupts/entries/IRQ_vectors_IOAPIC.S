@@ -1,0 +1,326 @@
+
+/***************************************************************************************************
+ **                                                                                               **
+ **             _.: Sybsilonii- Management Software System for Embedded Computers :._             **
+ **  ___________________________________________________________________________________________  **
+ **                                                                                               **
+ **  Filename:    machine/interrupts/entries/IRQ_vectors_IOAPIC.S                                 **
+ **  Description: The (assembly) entry point for external interrupts service routines originated  **
+ **               in the IO APIC interrupt controller.                                            **
+ **  ___________________________________________________________________________________________  **
+ **                                                                                               **
+ **  This code follows the Intel 64 and IA-32 “Architectures Software Developer's Manual”:        **
+ **    Volume 1: Basic Architecture.                                                              **
+ **    Volumes 2A, 2B, 2C & 2D: Instruction Set Reference.                                        **
+ **    Volumes 3A, 3B, 3C & 3D: System Programming Guide.                                         **
+ **                                                                                               **
+ **  The “Intel 64 and IA-32 Architectures Software Developer's Manual”, Volume 1, describes the  **
+ **  basic architecture and programming environment of Intel 64 and IA-32 processors.             **
+ **  The “Intel 64 and IA-32 Architectures Software Developers Manual”, Volumes 2A, 2B, 2C & 2D,  **
+ **  describe the instruction set of the processor and the opcode structure.  These volumes apply **
+ **  to application programmers and to programmers who write operating systems or executives.     **
+ **  The “Intel 64 and IA-32 Architectures Software Developer's Manual”, Volumes 3A, 3B, 3C & 3D, **
+ **  describe the operating-system support environment of Intel 64 and IA-32 processors. These    **
+ **  volumes target operating-system and BIOS designers.                                          **
+ **                                                                                               **
+ **  This code also follows the AMD64 Technology “Architecture Programmers Manuals”:              **
+ **    Volume 1: Application Programming                                                          **
+ **    Volume 2: System Programming                                                               **
+ **    Volume 3: General-Purpose and System Instructions                                          **
+ **                                                                                               **
+ **  The AMD64 “Architecture Programmers Manuals Volume 1 (Application Programming)“ describes    **
+ **  the AMD64 architecture’s resources and functions that are accessible to application software **
+ **  including memory, registers, instructions, operands, I/O facilities, and application-        **
+ **  software aspects of control transfers (including interrupts and exceptions) and performance  **
+ **  optimization. The AMD64 “Architecture Programmers Manuals Volume 2 (System Programming)“     **
+ **  describes the AMD64 architecture’s resources and functions that are managed by system        **
+ **  software, including operating-mode control, memory management, interrupts and exceptions,    **
+ **  task and state-change management, system-management mode (including power management),       **
+ **  multiprocessor support, debugging, and processor initialization. Finally the AMD64           **
+ **  “Architecture Programmers Manuals Volume Volume 3 (General-Purpose and System                **
+ **  Instructions)“ describe the AMD64 architecture’s instruction set in detail. Together, they   **
+ **  cover each instruction’s mnemonic syntax, opcodes, functions, affected flags, and possible   **
+ **  exceptions.                                                                                  **
+ **  ___________________________________________________________________________________________  **
+ **                                                                                               **
+ **  The code in this file conforms to the AT&T Assembly Language syntax.                         **
+ **  This file was typeset in Unicode UTF-8 (ISO10646) character set with tabstop set to 3.       **
+ **  Please refer to the LICENSE file in the top-level directory for license information.         **
+ **                                                                                               **
+ ***************************************************************************************************/
+
+/*-
+ * Copyright © 2015-2026 Yaniv Abraham-Rabinovitch <yaniv.abraham@yahoo.com>
+ * All rights reserved.
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions
+ * are met:
+ *
+ *  1. Redistributions of source code must retain the above copyright
+ *     notice, this list of conditions and the following disclaimer.
+ *  2. Redistributions in binary form must reproduce the above copyright
+ *     notice, this list of conditions and the following disclaimer in the
+ *     documentation and/or other materials provided with the distribution.
+ *
+ * THIS SOFTWARE IS PROVIDED BY YANIV ABRAHAM AND CONTRIBUTORS “AS IS” AND
+ * ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+ * IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+ * ARE DISCLAIMED.  IN NO EVENT SHALL YANIV ABRAHAM OR CONTRIBUTORS BE LIABLE
+ * FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+ * DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+ * SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+ * CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+ * OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+ * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ */
+
+/* ____________________________________________________________________________________________ ░░░▒▒▓█ */
+
+#if !defined(__KERNEL__) && !defined(STANDALONE)
+#  error This is a Sybsilonii kernel module and should NOT be compiled as user space program!
+#endif
+
+#include <assembler.h>
+#include <system/configuration.h>
+#include <assembly/assembly_macros.h>
+#include <architecture/machine/cpu.h>
+#include <architecture/machine/processor.h>
+#include <architecture/machine/segment.h>
+#include <architecture/machine/machine_registers.h>
+#include <architecture/machine/execution_contexts.h>
+#include <architecture/machine/interrupts/interrupt_handling.h>
+#include <architecture/machine/assembly.h>
+#include <architecture/machine/interrupts/interrupt_vectors.h>
+#include <architecture/kernel/segments.h>
+
+#ifndef DEFINE_INTERRUPT_HANDLER_ENTRY
+#	error Do not include this file directly. This file is included by interrupt_entry.S
+#endif
+
+DEFINE_INTERRUPT_HANDLER_ENTRY ( 33, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY ( 34, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY ( 35, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY ( 36, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY ( 37, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY ( 38, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY ( 39, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY ( 40, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY ( 41, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY ( 42, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY ( 43, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY ( 44, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY ( 45, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY ( 46, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY ( 47, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY ( 48, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY ( 49, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY ( 50, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY ( 51, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY ( 52, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY ( 53, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY ( 54, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY ( 55, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY ( 56, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY ( 57, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY ( 58, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY ( 59, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY ( 60, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY ( 61, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY ( 62, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY ( 63, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY ( 64, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY ( 65, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY ( 66, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY ( 67, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY ( 68, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY ( 69, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY ( 70, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY ( 71, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY ( 72, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY ( 73, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY ( 74, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY ( 75, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY ( 76, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY ( 77, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY ( 78, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY ( 79, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY ( 80, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY ( 81, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY ( 82, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY ( 83, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY ( 84, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY ( 85, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY ( 86, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY ( 87, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY ( 88, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY ( 89, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY ( 90, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY ( 91, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY ( 92, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY ( 93, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY ( 94, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY ( 95, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY ( 96, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY ( 97, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY ( 98, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY ( 99, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (100, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (101, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (102, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (103, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (104, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (105, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (106, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (107, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (108, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (109, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (110, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (111, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (112, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (113, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (114, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (115, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (116, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (117, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (118, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (119, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (120, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (121, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (122, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (123, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (124, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (125, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (126, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (127, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (128, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (129, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (130, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (131, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (132, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (133, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (134, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (135, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (136, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (137, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (138, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (139, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (140, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (141, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (142, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (143, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (144, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (145, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (146, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (147, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (148, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (149, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (150, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (151, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (152, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (153, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (154, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (155, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (156, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (157, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (158, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (159, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (160, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (161, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (162, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (163, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (164, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (165, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (166, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (167, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (168, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (169, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (170, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (171, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (172, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (173, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (174, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (175, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (176, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (177, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (178, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (179, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (180, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (181, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (182, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (183, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (184, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (185, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (186, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (187, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (188, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (189, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (190, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (191, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (192, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (193, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (194, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (195, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (196, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (197, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (198, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (199, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (200, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (201, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (202, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (203, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (204, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (205, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (206, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (207, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (208, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (209, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (210, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (211, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (212, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (213, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (214, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (215, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (216, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (217, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (218, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (219, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (220, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (221, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (222, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (223, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (224, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (225, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (226, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (227, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (228, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (229, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (230, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (231, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (232, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (233, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (234, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (235, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (236, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (237, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (238, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (239, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (240, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (241, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (242, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (243, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (244, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (245, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (246, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (247, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (248, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (249, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (250, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (251, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (252, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (253, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (254, IOAPIC);
+DEFINE_INTERRUPT_HANDLER_ENTRY (255, IOAPIC);
+
+/* ___________________________________________________________________________________________ ░░░▒▒▓█ */
+/* Sof (EOF) */

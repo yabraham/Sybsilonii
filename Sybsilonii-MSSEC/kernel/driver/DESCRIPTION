@@ -1,0 +1,9 @@
+
+Kernel driver framework
+-------------------------------------------------------------------------------
+
+The kernel driver framework allows kernel driver to be dynamically added to and removed from
+ a running system and by that to add and remove functionality to the system.
+A kernel linker resolves symbol references between the driver and an embedded relocatable
+objects within the kernel system image in memory.
+

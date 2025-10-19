@@ -1,0 +1,41 @@
+ARCH = i386
+
+local_SRCS = \
+	Startup.S							\
+	header.S								\
+	BIOS_services_realmode.S		\
+	realmode_boot.S					\
+	protected_mode_boot.S			\
+	boot_realmode_init.c				\
+	eMBRyo.S								\
+	GPTo.S								\
+	ISO9660.S
+
+NO_SUBDIR_OBJS_RELOCATABLE=yes
+
+AS_PREPROCESSOR_FLAGS += -D__i386__
+
+BASEDIR = ${.CURDIR}/../../..
+.include "${BASEDIR}/makedefs/subdir.mk"
+
+ARCH_ISA = x86_32
+print_ARCH = i386
+
+.macro TOOLCHAIN_execute-assembler
+.call TOOLCHAIN_execute-assembler-32bit_realmode $1,$2
+.endmacro
+
+.macro TOOLCHAIN_execute-c-compiler
+.call TOOLCHAIN_execute-compiler-16bit_realmode $1,$2
+.endmacro
+
+####################################################################################################
+## DEPENDENCY SPECIFICATIONS for C source code files
+####################################################################################################
+.call define_target_for_source_file local_SRCS,c,o,${O},compile-c-source-file,check-c-source-file
+
+####################################################################################################
+## DEPENDENCY SPECIFICATIONS for assembly source files
+####################################################################################################
+.call define_target_for_source_file local_SRCS,S,o,${O},assemble-source-file,check-assembly-source-file
+.call define_target_for_source_file local_SRCS,asm,o,${O},assemble-source-file,check-assembly-source-file

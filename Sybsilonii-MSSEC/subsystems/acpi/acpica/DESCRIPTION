@@ -1,0 +1,32 @@
+
+Advanced Configuration and Power Interface Component Architecture (ACPICA)
+-------------------------------------------------------------------------------
+
+ The ACPICA Subsystem implements the low level or fundamental aspects of the ACPI
+ specification. Included are an AML parser/interpreter, ACPI namespace management,
+ ACPI table and device support, and event handling. Since the ACPICA subsystem
+ provides low-level system services, it also requires low-level operating system
+ services such as memory management, synchronization, scheduling, and I/O.
+
+ One of the goals of the ACPICA Subsystem is to provide an abstraction level high
+ enough such that the host operating system does not need to understand or know about
+ the very low-level ACPI details. For example, all AML code is hidden from the host.
+ Also, the details of the ACPI hardware are abstracted to higher-level software
+ interfaces.
+
+ To allow the ACPICA Subsystem to easily interface to any operating system that
+ provides such services, an Operating System Services Layer translates ACPICA-to-OS
+ requests into the system calls provided by the host operating system. The OS Services
+ Layer is the only component of the ACPICA that contains code that is specific to a
+ host operating system.
+
+ Thus, the ACPICA Subsystem consists of two major software components:
+   1. The basic kernel-resident ACPICA Subsystem provides the fundamental ACPI services
+      that are independent of any particular operating system.
+   1. The OS Services Layer (OSL) provides the conversion layer that interfaces the
+      OS-independent ACPICA Subsystem to a particular host operating system.
+
+ (The description above was taken from the "ACPI Component Architecture User Guide
+  and Programmer Reference, OS-Independent Kernel Subsystem, Debugger, and Utilities"
+  user guide from https://acpica.org.)
+

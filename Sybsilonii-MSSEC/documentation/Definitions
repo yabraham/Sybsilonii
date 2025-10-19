@@ -1,0 +1,6 @@
+Tracing -
+	The use of logging mechansim to collect state and behavior information about a program's
+	execution. This is accomplished by adding trace calls in specific points in the code.
+
+Profiling -
+	The process of sampling the execution of a program to analyze its performance.

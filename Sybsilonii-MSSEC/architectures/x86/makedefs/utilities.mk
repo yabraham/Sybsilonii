@@ -1,0 +1,1 @@
+PARTED = /sbin/parted

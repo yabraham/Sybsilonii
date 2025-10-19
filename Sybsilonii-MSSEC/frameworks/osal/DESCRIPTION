@@ -1,0 +1,9 @@
+
+The Operating System Abstraction Layer (OSAL)
+---------------------------------------------------------------------------------.
+ The Operating System Abstraction Layer (OSAL) is the user space’s interface to
+ the operating system (specifically to the kernel) providing the user programs’
+ the appearance of an extend machine instruction set by means of a System Call
+ Interface (SCI). The OSAL allows for the development of portable embedded
+ system software that is independent of a particular real-time operating system.
+

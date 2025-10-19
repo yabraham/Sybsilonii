@@ -1,0 +1,30 @@
+ ###################################################################################################
+ ##                                                                                               ##
+ ##             _.: Sybsilonii- Management Software System for Embedded Computers :._             ##
+ ##  ___________________________________________________________________________________________  ##
+ ##                                                                                               ##
+ ##  Configuration file for AMCC 44x Soc                                                          ##
+ ##                                                                                               ##
+ ##  This file was typeset in ASCII (ANSI3.4-1968) character set.                                 ##
+ ##  Please refer to the LICENSE file in the top-level directory for license information.         ##
+ ##                                                                                               ##
+ ###################################################################################################
+
+section system "Architecture"
+
+architecture AMCC 44x/460
+enable CONFIG_ARCH_POWERPC
+option CONFIG_SYSTEM_NR_CPUS 1
+
+subsystem Collect containers statistics
+enable CONFIG_CONTAINERS_COLLECT_STATISTICS
+enable CONFIG_UNIT_TEST
+
+enable CONFIG_PROTECTOR
+disable CONFIG_STACK_SMASH
+enable CONFIG_STACK_FRAME_POINTER
+
+parameters General Parameters
+general General System Parameters
+
+subsystem Cache units

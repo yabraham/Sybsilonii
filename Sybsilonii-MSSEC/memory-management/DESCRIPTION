@@ -1,0 +1,34 @@
+
+The Memory Management subsystem
+___________________________________________________________________________________ ░░░▒▒▓█
+
+ The memory management subsystem controls, monitors and coordinates the primary
+ memory (mostly main memory) of a computer system and the global memory address
+ space, primarly allocating blocks to service memory requirement of all of the
+ computer system's participants both to userspace (managed further by programs
+ and applications) and kernel space (kernel threads).  The mechanims of memory
+ management is also implemented in the hardware (e.g. MMU) managed by the OS.
+ Please note that the management of the higher levels of memory -- secondary
+ and ternary memory -- is accomplished by the storage management subsystem (at
+ the toplevel directory `storage').
+
+  •) Physical memory zone:
+
+  •) Address space:
+
+  •) Physical memory allocator:
+
+  •) Physical page allocator:
+
+  •) Memory pool:
+
+  •) Per-CPU memory allocator:
+
+  •) Objects pool:
+
+  •) Kernel memory allocators:
+
+  •) Page walker:
+
+  •) Transactional Memory:
+

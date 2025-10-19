@@ -1,0 +1,1227 @@
+
+ ###################################################################################################
+ ##                                                                                               ##
+ ##             _.: Sybsilonii- Management Software System for Embedded Computers :._             ##
+ ##  ___________________________________________________________________________________________  ##
+ ##                                                                                               ##
+ ##   Main Makefile for building Sybsilonii.                                                      ##
+ ##  ___________________________________________________________________________________________  ##
+ ##                                                                                               ##
+ ##  This file was typeset in ASCII (ANSI3.4-1968) character set with tabstop set to 3.           ##
+ ##  Please refer to the LICENSE file in the top-level directory for license information.         ##
+ ##                                                                                               ##
+ ###################################################################################################
+ ##                                                                                               ##
+ ##   ▄▄▄▄▄▄▄ ▄▄   ▄▄ ▄▄▄▄▄▄▄ ▄▄▄▄▄▄▄ ▄▄▄ ▄▄▄     ▄▄▄▄▄▄▄ ▄▄    ▄ ▄▄▄ ▄▄▄     ▄▄▄ ▄▄▄ ▄▄▄▄▄▄▄ ▄▄▄▄▄▄▄ ▄▄▄▄▄▄▄ ▄▄▄▄▄▄▄
+ ##  █       █  █ █  █  ▄    █       █   █   █   █       █  █  █ █   █   █   █  █ █  █       █       █       █       █
+ ##  █  ▄▄▄▄▄█  █▄█  █ █▄█   █  ▄▄▄▄▄█   █   █   █   ▄   █   █▄█ █   █   █   █   █   █  ▄▄▄▄▄█  ▄▄▄▄▄█    ▄▄▄█       █
+ ##  █ █▄▄▄▄▄█       █       █ █▄▄▄▄▄█   █   █   █  █ █  █       █   █   █ - █       █ █▄▄▄▄▄█ █▄▄▄▄▄█   █▄▄▄█     ▄▄█
+ ##  █▄▄▄▄▄  █▄     ▄█  ▄   ██▄▄▄▄▄  █   █   █▄▄▄█  █▄█  █  ▄    █   █   █ - █   ▄   █▄▄▄▄▄  █▄▄▄▄▄  █    ▄▄▄█    █
+ ##   ▄▄▄▄▄█ █ █   █ █ █▄█   █▄▄▄▄▄█ █   █       █       █ █ █   █   █   █   █  █ █  ▄▄▄▄▄█  █▄▄▄▄▄█ █   █▄▄▄█    █▄▄
+ ##  █▄▄▄▄▄▄▄█ █▄▄▄█ █▄▄▄▄▄▄▄█▄▄▄▄▄▄▄█▄▄▄█▄▄▄▄▄▄▄█▄▄▄▄▄▄▄█▄█  █▄▄█▄▄▄█▄▄▄█   █▄▄█ █▄▄█▄▄▄▄▄▄▄█▄▄▄▄▄▄▄█▄▄▄▄▄▄▄█▄▄▄▄▄▄▄█
+ ##                                                                                               ##
+ ###################################################################################################
+
+.if !defined(__${.PARSEDIR:tA}/${.PARSEFILE}__)
+__${.PARSEDIR:tA}/${.PARSEFILE}__ = 1
+
+.MAKEFLAGS: -r
+
+.export BASEDIR ?= ${.CURDIR:tA}
+
+.NOTPARALLEL:
+.DELETE_ON_ERROR:
+
+.if !defined(BASEDIR) || "${BASEDIR}" == ""
+.error ${MK_ERR} ERROR: The root of the codebase could not be determined! ${MK_RST}
+.endif
+
+.PHONY: all
+all: \
+		validate-environment 	.WAIT 	\
+		host-tools					.WAIT 	\
+		sysroot-headers			.WAIT		\
+		build							.WAIT		\
+		sysroot-libs				.WAIT		\
+		kernel-modules				.WAIT		\
+		device-drivers				.WAIT		\
+		userland-programs			.WAIT 	\
+		kernel						.WAIT		\
+		bootstrap					.WAIT		\
+		prepare-distribution		.WAIT		\
+		completed					.WAIT		\
+		completed-notice
+
+.include "${BASEDIR}/makedefs/general.mk"
+.include "${BASEDIR}/makedefs/Makefile.subdirs"
+.include "${BASEDIR}/makedefs/userland.mk"
+.include "${BASEDIR}/makedefs/recipes.mk"
+
+.call check-system-configuration
+
+.if defined(PLATFORM) && "${PLATFORM}" == ""
+.if defined(CPU) && "${CPU}" == ""
+.error ${MK_ERR} ERROR: Defining $$PLATFORM implicitly defines $$CPU and overrides any user-defined $$CPU selection ${MK_RST}
+.endif # CPU
+.endif # PLATFORM
+
+.export ARCH
+.export CPU
+.export PLATFORM
+
+O := ${O:tA}
+D = ${O_BASE}/architectures/${ARCH}/kernel/dependencies/
+
+.ifdef DEBUG
+DBGSTR=" [DBG]"
+.endif
+
+${O_BASE}/host-tools/scripts/sysconf2mk ${O_BASE}/host-tools/scripts/sysconf2Cheader:
+	@${.MAKE} ${.CMDLINEFLAGS} -C host-tools/ prepare-environment
+
+.PHONY: build-notice
+build-notice:									\
+		generate-initial-build-seqnum		\
+		save-command-line
+	@build_seq=`cat ${O_BASE}/.build_seqnumber 2>/dev/null` && 	\
+	build_seq=`echo $$build_seq`;											\
+	build_seq=$$(($$build_seq + 1));										\
+	echo "${RST}"'\n'																																																				\
+	"${BWHITE}   _______       __    _____ __ __             __ __                 ${RST}"'\n'																											\
+	"${BWHITE}  |    ___|__ __|  |__|   __(__)  |_____ _____(__)__)                ${RST}"'\n'																											\
+	"${BWHITE}  |___    |  |  |  _  |__   |  |  |  _  |     |  |  | - MSSEC        ${RST}"'\n'																											\
+	"${BWHITE}  |_______|___  |_____|_____|__|__|_____|__|__|__|__|                ${RST}"'\n'																											\
+	"${BWHITE}          (_____| ■ Management Software System for Embedded Computers  ${RST}"'\n\n'																										\
+	"${RST}  Sybsilonii-MSSEC operating system version ${VERSION}. Copyright © by Yaniv.Abraham at yahoo.com  "'\n'																				\
+	"${RST}  This software is protected by copyright. Consult the LICENSE file and licenses/ directory for more information. ${RST}"'\n\n'													\
+	"${RST}${BLACK} ${BKG_WHITE} ------------------------------------------------------------------------------------------------------------------------------- ${RST}"'\n'	\
+	"${RST} ${BKG_WHITE}                                                                                                                                 ${RST}"'\r'				\
+	"${RST} ${BKG_WHITE}"${BANNER_STRING_PLATFORM}"${RST}"'\n'																																						\
+	"${RST} ${BKG_WHITE}                                                                                                                                 ${RST}"'\r'				\
+	"${RST} ${BKG_WHITE}"${BANNER_STRING_TOOLCHAIN}"${RST}"'\n'																																						\
+	"${RST} ${BKG_WHITE}${BLACK} ------------------------------------------------------------------------------------------------------------------------------- ${RST}"'\n'	\
+	"${RST} ${BKG_BLUE}                                                                                                                                 ${RST}"'\r'				\
+	""${BANNER_STRING_OUTPUT}""'\n'																																															\
+	"${RST} ${BKG_BLUE}                                                                                                                                 ${RST}"'\r'				\
+	""${BANNER_STRING_DISTRIB}""'\n'																																															\
+	"${RST} ${BKG_BLUE}                                                                                                                                ${RST}"'\r'					\
+	""${BANNER_STRING_CHECKER}""																																																\
+	"${RST} ${BKG_BLUE}                                                                                                                                ${RST}"'\r'					\
+	""${BANNER_STRING_ANALYSIS}""																																																\
+	"${RST} ${BKG_BLUE}                                                                                                                                ${RST}"'\r'					\
+	""${BANNER_STRING_DEBUG}""																																																	\
+	"${RST} ${BKG_BLUE}                                                                                                                                ${RST}"'\r'					\
+	""${BANNER_STRING_PROFILING}""																																															\
+	"${RST} ${BKG_BLUE}                                                                                                                                ${RST}"'\r'					\
+	""${BANNER_STRING_FUNCTION_TRACE}""																																														\
+	"${RST} ${BKG_BLUE}                                                                                                                                ${RST}"'\r'					\
+	""${BANNER_STRING_DIAGNOSTICS}""																																															\
+	"${RST} ${BKG_BLUE}                                                                                                                                ${RST}"'\r'					\
+	""${BANNER_STRING_OPTIMIZATION}""																																														\
+	"${RST} ${BKG_BLUE}                                                                                                                                ${RST}"'\r'					\
+	"${RST} ${BKG_WHITE}${BLACK} ------------------------------------------------------------------------------------------------------------------------------- ${RST}"'\n'	\
+	"${RST} ${BKG_WHITE}                                                                                                                                 ${RST}"'\r'				\
+	"${RST} ${BKG_WHITE} ${BLACK}■ Build number ${BLUE}$${build_seq}${DBGSTR}${BLACK} started ${BLUE}`${date} '+%A %d %B %Y, %T'`${BLACK} ${BUILD_USER_HOST_STRING}${RST}"'\n'	\
+	"${RST} ${BKG_WHITE}${BLACK} ------------------------------------------------------------------------------------------------------------------------------- ${RST}"'\n'
+
+.PHONY: config
+config: ${O_BASE}/host-tools/scripts/sysconf2mk ${O_BASE}/host-tools/scripts/sysconf2Cheader
+	-${Q}rm -f ${SYSCONF_MK_FILE} ${SYSCONF_C_FILE} > /dev/null
+	${Q}mkdir -p ${O} > /dev/null
+	${Q}mkdir -p ${O}/configurations > /dev/null
+	${Q}mkdir -p ${O}/BUILD > /dev/null
+.call generate-system-config-files ${BASEDIR},${O_BASE},,
+
+.PHONY: config/%
+config/%: validate-environment
+	@if ! cat ${BASEDIR}/architectures/${ARCH}/configurations/${.TARGET:T} > /dev/null 2>&1; then 																	\
+		echo "${MK_ERR} ERROR: The configuration file ‘\$$BASEDIR/architectures/${ARCH}/configurations/${.TARGET:T}’ is not available. ${MK_RST}"; 	\
+		exit 100; 																																												\
+	fi
+	-@rm -f ${SYSCONF_MK_FILE} ${SYSCONF_C_FILE}
+	-@mkdir ${O}/configurations
+.call generate-system-config-files ,${BASEDIR}/architectures/${ARCH}/configurations/${.TARGET:T},${O_BASE}
+
+.PHONY: single-config/%
+single-config/%: validate-environment
+	@if ! ls ${BASEDIR}/architectures/${ARCH}/configurations/${.TARGET:T} > /dev/null 2>&1; then                                                    	\
+		echo "${MK_ERR} ERROR: The configuration file ‘\$$BASEDIR/architectures/${ARCH}/configurations/${.TARGET:T}’ is not available. ${MK_RST}";     \
+		exit 100;    																																												\
+	fi
+	-@rm -f ${SYSCONF_MK_FILE} ${SYSCONF_C_FILE}
+	@mkdir -p ${O}/configurations
+.call generate-system-config-files -s,${BASEDIR}/architectures/${ARCH}/configurations/${.TARGET:T},${O_BASE}
+
+.PHONY: version
+version:																\
+		${BASEDIR}/VERSION 										\
+		generate-version-string 						.WAIT	\
+		${O_BASE}/headers/autogenerated/version.h
+	@${.SHELL} ${BASEDIR}/host-tools/scripts/generate-version-string ${CC} > ${O}/headers/autogenerated/version.h
+
+.PHONY: timestamp
+timestamp: generate-timestamp-string
+
+.PHONY: validate-environment
+validate-environment:
+.if !defined(ARCH) || "${ARCH}" == ""
+.error ${MK_ERR} ERROR: Please set the target architecture ARCH (via parameter or environment) ${MK_RST}
+.endif
+.if !defined(CC) || "${CC}" == ""
+.error ${MK_ERR} ERROR: Please set the compiler CC or set the cross-compiler tuple (via parameter or environment) ${MK_RST}
+.endif
+.if !defined(LD) || "${LD}" == ""
+.error ${MK_ERR} ERROR: Please set the linker LD or set the cross-linker tuple (via parameter or environment) ${MK_RST}
+.endif
+.if !exists(${BASEDIR}/architectures/${ARCH})
+.error ${MK_ERR} ERROR: $$ARCH must refer to an existing architecture subdirectory under architectures/ ${MK_RST}
+.endif
+.call check-utilities
+.call check-environment
+.call TOOLCHAIN_check-toolchain
+.if "${C}" != "0"
+.call check-checker
+.endif
+
+.PHONY: validate-configuration
+validate-configuration:
+#.call check-system-configuration
+
+.PHONY: prepare-environment
+prepare-environment:													\
+		build-notice 											.WAIT	\
+		validate-environment 								.WAIT \
+		${O_BASE}/VERSION generate-timestamp-string
+.call mkdir-child-subdirectories-explicit ${D}/../
+	${Q}${.MAKE} ${.CMDLINEFLAGS} -C host-tools/ prepare-environment
+
+${O_BASE}/VERSION: ${BASEDIR}/VERSION
+	@cp ${BASEDIR}/VERSION ${O_BASE}/VERSION
+	@mkdir -p ${O_BASE}/headers
+	@mkdir -p ${O_BASE}/headers/autogenerated
+	${Q}${.SHELL} ${BASEDIR}/host-tools/scripts/generate-version-string ${CC} > ${O}/headers/autogenerated/version.h
+	@echo " The version string was generated in file ‘${O}/headers/autogenerated/version.h’."
+
+${O_BASE}/headers/autogenerated/version.h:
+	${Q}${.SHELL} ${BASEDIR}/host-tools/scripts/generate-version-string ${CC} > ${O}/headers/autogenerated/version.h
+
+.PHONY: generate-version-string
+generate-version-string: validate-configuration ${O_BASE}/VERSION
+
+.PHONY: generate-timestamp-string
+generate-timestamp-string!								\
+		validate-configuration					.WAIT	\
+		generate-initial-build-seqnum
+	@mkdir -p ${O_BASE}/headers
+	@mkdir -p ${O_BASE}/headers/autogenerated
+	@build_seq=`cat ${O_BASE}/.build_seqnumber 2>/dev/null` &&	\
+	build_seq=`echo $${build_seq}`;										\
+	build_seq=$$(($${build_seq} + 1));									\
+	${.SHELL} ${BASEDIR}/host-tools/scripts/generate-timestamp-string ${DATE_TIME_FMT} $${build_seq} > ${O}/headers/autogenerated/timestamp.h
+	@echo " The build timestamp string was generated in file ‘${O}/headers/autogenerated/timestamp.h’."
+
+.PHONY: generate-initial-build-seqnum
+generate-initial-build-seqnum: validate-configuration
+	@if ! cat ${O_BASE}/.build_seqnumber > /dev/null 2>&1; then		\
+		echo 0 > ${O_BASE}/.build_seqnumber;								\
+	fi
+
+.PHONY: save-command-line
+save-command-line:
+	@mkdir -p ${O_BASE}/BUILD 2>/dev/null
+	@echo ${.MAKE} ${.CMDLINEFLAGS} > ${O_BASE}/BUILD/build_command_line 2>/dev/null
+
+.PHONY: generate-next-build-seqnum
+generate-next-build-seqnum:
+	@if cat ${O_BASE}/.build_seqnumber > /dev/null 2>&1; then		\
+		curr_build_seq=`cat ${O_BASE}/.build_seqnumber`;				\
+		curr_build_seq=$$(($${curr_build_seq} + 1));						\
+		echo $$curr_build_seq > ${O_BASE}/.build_seqnumber;			\
+	else																				\
+		echo 1 > ${O_BASE}/.build_seqnumber;								\
+	fi
+
+.PHONY: copy-licenses
+copy-licenses:
+	@mkdir -p ${O_BASE}/LICENSES > /dev/null
+	@cp ${BASEDIR}/LICENSE ${O_BASE} > /dev/null
+	@cp -R ${BASEDIR}/licenses/* ${O_BASE}/LICENSES/ > /dev/null
+	@echo " (license files were reproduced in ‘${O_BASE}/LICENSES’ in order to comply with licenses terms.)"
+
+BANNER_STRING_OUTPUT = " ${BKG_BLUE}   ${BWHITE} O: ${WHITE}${BKG_BLUE}Temporary output files (${BYELLOW}objects${WHITE}${BKG_BLUE}, ${BYELLOW}archives${WHITE}${BKG_BLUE}, ${BYELLOW}etc.${WHITE}${BKG_BLUE}) are placed in ${WHITE}${BKG_BLUE}${BYELLOW}${O}${WHITE}${BKG_BLUE}.${RST}"
+BANNER_STRING_DISTRIB = "${RST} ${BKG_BLUE}${BWHITE} DIST: ${WHITE}${BKG_BLUE}Distribution files (${BYELLOW}binaries${WHITE}${BKG_BLUE}, ${BYELLOW}images${WHITE}${BKG_BLUE}, ${BYELLOW}etc.${WHITE}${BKG_BLUE}) will be copied to ${WHITE}${BKG_BLUE}${BYELLOW}${DISTBASE:S/${O}/O/g}${WHITE}${BKG_BLUE}.${RST}"
+
+.if defined(PLATFORM) && "${PLATFORM}" != ""
+BANNER_STRING_PLATFORM = "${BLACK} Building the Sybsilonii-MSSEC version ${BLUE}${VERSION}${BLACK} for the '${BLUE}${PRETTY_PLATFORM}${BLACK}' platform ('${BLUE}${PRETTY_ARCH}${BLACK}' architecture) "
+.else
+BANNER_STRING_PLATFORM = "${BLACK} Building the Sybsilonii-MSSEC ${BLUE}version ${VERSION}${BLACK} for the ${BLUE}${PRETTY_ARCH}${BLACK} architecture. "
+.endif
+.if "${PRETTY_TOOLCHAIN}" != ""
+BANNER_STRING_TOOLCHAIN = "${BLACK}  CC: ${BLACK}Using the ${BLUE}${PRETTY_TOOLCHAIN}${BLACK} toolchain version ${BLUE}${TOOLCHAIN_VERSION}${BLACK}."
+.endif
+.if "${C}" != "0"
+.if "${PRETTY_CHECKER}" != ""
+BANNER_STRING_CHECKER = "${RST} ${BKG_BLUE} ${BWHITE} CHK: ${WHITE}${BKG_BLUE}Using the ${BYELLOW}${PRETTY_CHECKER}${WHITE}${BKG_BLUE} (${BYELLOW}${CHECKER}${WHITE}${BKG_BLUE}) static code analyzer - ${BYELLOW}${CHECKER_VERSION}.${RST}"'\n'
+.endif # (${PRETTY_CHECKER},)
+.endif # (#(C),0)
+
+.if defined(A) && "${A}" == "1"
+BANNER_STRING_ANALYSIS = "${RST} ${BKG_BLUE}   ${BWHITE} A: ${RST}${WHITE}${BKG_BLUE}Code analysis output is ${BYELLOW}ENABLED ${RST}${BKG_BLUE}(placed under ${BYELLOW}analysis/ ${WHITE}${BKG_BLUE}in each output subdirectory).${RST}"'\n'""
+.endif
+
+.if defined(Z) && "${Z}" == "0"
+BANNER_STRING_OPTIMIZATION = "${RST} ${BKG_BLUE}   ${BWHITE} Z: ${WHITE}${BKG_BLUE}Compiler optimization is ${BYELLOW}DISABLED${WHITE}${BKG_BLUE}.${RST}"'\n'""
+.elif defined(Z) && "${Z}" == "MAX"
+BANNER_STRING_OPTIMIZATION = "${RST} ${BKG_BLUE}   ${BWHITE} Z: ${WHITE}${BKG_BLUE}Compiler optimization is ${BYELLOW}ENABLED${WHITE}${BKG_BLUE} and set to the ${BYELLOW}highest level${WHITE}${BKG_BLUE} which is level ${BYELLOW}${COMPILER_OPTIMIZATION_LEVEL}${WHITE}${BKG_BLUE}.${RST}"'\n'""
+.else
+BANNER_STRING_OPTIMIZATION = "${RST} ${BKG_BLUE}   ${BWHITE} Z: ${WHITE}${BKG_BLUE}Compiler optimization is ${BYELLOW}ENABLED${WHITE}${BKG_BLUE} and set to level ${BYELLOW}${Z}${WHITE}${BKG_BLUE}.${RST}"'\n'""
+.endif
+
+.if defined(FUNCTION_TRACE) && "${FUNCTION_TRACE}" == "y"
+BANNER_STRING_FUNCTION_TRACE = "${RST} ${BKG_BLUE}${BWHITE}TRACE: ${WHITE}${BKG_BLUE}Runtime function tracing information is ${BYELLOW}ENABLED${WHITE}${BKG_BLUE}. ${BYELLOW}NOTICE: Tracing produces a lot of output${WHITE}${BKG_BLUE}.${RST}"'\n'""
+.endif
+
+.if defined(DIAGNOSTICS) && "${DIAGNOSTICS}" == "y"
+BANNER_STRING_DIAGNOSTICS = "${RST} ${BKG_BLUE} ${BWHITE} DIAG: ${WHITE}${BKG_BLUE}Runtime diagnostics code integration is ${BYELLOW}ENABLED${WHITE}${BKG_BLUE}. ${BYELLOW}NOTICE: Performance will be degraded${WHITE}${BKG_BLUE}.${RST}"'\n'""
+.endif
+
+.if defined(DEBUG_VERBOSE) && "${DEBUG_VERBOSE}" == "y"
+BANNER_DEBUG_VERBOSE = " with the most detailed information"
+.endif
+.if defined(DEBUG) && "${DEBUG}" == "y"
+.if defined(DEBUG_SYM_METHOD) && "${DEBUG_SYM_METHOD}" == "embedded"
+BANNER_STRING_DEBUG = "${RST} ${BKG_BLUE} ${BWHITE} DBG: ${WHITE}${BKG_BLUE}Debugging information is ${BYELLOW}ENABLED${WHITE}${BKG_BLUE}${BANNER_DEBUG_VERBOSE} and embedded in the object files${WHITE}${BKG_BLUE}.${RST}"'\n'""
+.elif defined(DEBUG_SYM_METHOD) && "${DEBUG_SYM_METHOD}" == "separated"
+BANNER_STRING_DEBUG = "${RST} ${BKG_BLUE} ${BWHITE} DBG: ${WHITE}${BKG_BLUE}Runtime debugging information is ${BYELLOW}ENABLED${WHITE}${BKG_BLUE}${BANNER_DEBUG_VERBOSE} in separated symbol files.${RST}"'\n'""
+.else
+BANNER_STRING_DEBUG = "${RST} ${BKG_BLUE} ${BWHITE} DBG: ${WHITE}${BKG_BLUE}Runtime debugging information is ${BYELLOW}ENABLED${WHITE}${BKG_BLUE}${BANNER_DEBUG_VERBOSE}.${RST}"'\n'""
+.endif
+.endif
+
+.if defined(PROF) && "${PROF}" == "y"
+BANNER_STRING_PROFILING = "${RST} ${BKG_BLUE} ${BWHITE} PROF: ${WHITE}${BKG_BLUE}Performance profiling instrumentation is ${BYELLOW}ENABLED${WHITE}${BKG_BLUE}. ${BYELLOW}NOTICE: Profiling degrades performance.${RST}"'\n'""
+.endif
+
+DATE_TIME_FMT = '+%A %d %B %Y %T'
+START_BUILD_DATE_TIME != ${date} ${DATE_TIME_FMT}
+
+USERNAME != echo $$USER 2>/dev/null
+.if !defined(USERNAME) || "${USERNAME}" == ""
+USERNAME != whoami 2>/dev/null
+.endif
+
+HOSTNAME != echo $$HOSTNAME 2>/dev/null
+.if !defined(HOSTNAME) || "${HOSTNAME}" == ""
+HOSTNAME != hostname 2>/dev/null
+.endif
+
+.if "${HOSTNAME}" != ""
+.if "${USERNAME}" != ""
+BUILD_USER_HOST_STRING = by ${BLUE}${USERNAME}${BLACK}@${BLUE}${HOSTNAME}
+.else
+BUILD_USER_HOST_STRING = on ${BLUE}${HOSTNAME}
+.endif # (${USERNAME},)
+.else
+.if "${USERNAME}" != ""
+BUILD_USER_HOST_STRING = by ${BLUE}${USERNAME}
+.endif # (${USERNAME},)
+.endif
+	
+.if "${PLATFORM}" != ""
+BANNER_COMPLETED_PLATFORM = "${RST} ${BKG_WHITE}${BLACK} The building of Sybsilonii-MSSEC for ${BYELLOW}${PRETTY_PLATFORM}/${PRETTY_ARCH}${BWHITE} completed successfully$.${RST}"
+.else
+BANNER_COMPLETED_PLATFORM = "${RST} ${BKG_WHITE}${BLACK} The building of Sybsilonii-MSSEC for the ${BLUE}${PRETTY_ARCH}${BLACK} architecture completed successfully${BLACK}.${RST}"
+.endif
+BANNER_COMPLETED_USERLAND = "${RST} ${BKG_BLUE}                                                                                                                                ${RST}"'\r'\
+	'\r'"${RST} ${BKG_BLUE}${BWHITE} ● Application build environment is located in ‘${YELLOW}${USERLAND_SYSROOT}${BWHITE}’.${RST}"
+BANNER_COMPLETED_DRIVER = "${RST} ${BKG_BLUE}                                                                                                                                ${RST}"'\r'\
+	'\r'"${RST} ${BKG_BLUE}${BWHITE} ● Device driver build environment is located in ‘${YELLOW}${DRIVER_SYSROOT}${BWHITE}’.${RST}"
+BANNER_COMPLETED_OUTPUT = "${RST} ${BKG_BLUE}                                                                                                                                ${RST}"'\r'\
+	'\r'"${RST} ${BKG_BLUE}${BWHITE} ● The compiled object files can be found in ‘${YELLOW}${O}${BWHITE}’.${RST}"
+.if defined(C) && "${C}" == "F"
+BANNER_COMPLETED_CHECKER 
+	"${RST} ${BKG_BLUE}                                                                                                                                ${RST}"'\r'\
+	'\r'"${RST} ${BKG_BLUE}${BWHITE} ● The static code analysis reports are based in ‘${YELLOW}${O_BASE}/<D>/analysis${BWHITE}’ (for each subdirectory <D>)${BWHITE}.${RST}"
+.endif
+BANNER_COMPLETED_IMAGES = \
+	"${RST} ${BKG_BLUE}                                                                                                                                ${RST}"'\r'\
+	'\r'"${RST} ${BKG_BLUE}${BWHITE} ● The distribution files ${YELLOW}(binaries, images, tarballs, etc.)${BWHITE} are located in ‘${YELLOW}${DISTBASE:C,^${O_BASE}/,,}${BWHITE}’ under the output directory.       ■${RST}"
+
+.PHONY: completed
+completed: prepare-distribution generate-next-build-seqnum
+
+.PHONY: completed-notice
+completed-notice:							\
+		build							.WAIT	\
+		kernel						.WAIT	\
+		bootstrap					.WAIT	\
+		prepare-distribution		.WAIT	\
+		completed
+	@echo "${RST}"
+	@echo "${RST} ${BKG_WHITE}${BLACK} ------------------------------------------------------------------------------------------------------------------------------ ${RST}"'\n'										\
+	@echo "${RST} ${BKG_WHITE}                                                                                                                         "'\r'"${BKG_WHITE}"${BANNER_COMPLETED_PLATFORM}
+	@{																																																																												\
+		start_time="${START_BUILD_DATE_TIME}";																																																															\
+		stop_time=`${date} ${DATE_TIME_FMT}`;																																																															\
+		BUILD_TIME=`${date} -ud@$$(($$(${date} -ud"$$stop_time" +%s)-$$(${date} -ud"$$start_time" +%s))) +'%-H hours, %-M minutes and %-S seconds'`;																													\
+		BUILD_TIME=`echo "$$BUILD_TIME" | sed -E 's/0+[[:space:]]*hours?,?[[:space:]]*//' | sed -E 's/0+[[:space:]]*minutes?[[:space:]]*and[[:space:]]*//' | sed -E 's/hours,[[:space:]]*([[:digit:]]+ second)/hours and \1/'`; 			\
+		BUILD_TIME=`echo "$$BUILD_TIME" | sed -E 's/1 hours/1 hour/' | sed -E 's/1 minutes/1 minute/' | sed -E 's/1 seconds/1 second/'`; 																																\
+		build_seq=`cat ${O_BASE}/.build_seqnumber 2>/dev/null` && build_seq=`echo $${build_seq}`; 																																													\
+		echo "${RST} ${BKG_WHITE}                                                                                                                                ${RST}"'\r'"${RST} ${BKG_WHITE} ${BLACK}Build ${BLUE}№$${build_seq}${DBGSTR}${BLACK} finished ${BLUE}`${date} '+%A %d %B %Y, %T'`${BLACK} for a total build time of ${BLUE}$$BUILD_TIME${BLACK}. ${RST}";																																																	 \
+	}
+	@echo "${RST} ${BKG_WHITE}${BLACK} ------------------------------------------------------------------------------------------------------------------------------ ${RST}"
+	@echo ${BANNER_COMPLETED_OUTPUT}
+	@echo ${BANNER_COMPLETED_USERLAND}
+	@echo ${BANNER_COMPLETED_DRIVER}
+.if "${BANNER_COMPLETED_CHECKER}" != ""
+	@echo ${BANNER_COMPLETED_CHECKER}
+.endif
+	@echo ${BANNER_COMPLETED_IMAGES}
+	@echo "${RST} ${BKG_BLUE}${BWHITE} ------------------------------------------------------------------------------------------------------------------------------ ${RST}"
+	@echo "${RST}"
+
+.PHONY: prepare-distribution
+prepare-distribution: \
+		validate-environment	.WAIT	\
+		validate-environment	.WAIT	\
+		build						.WAIT	\
+		kernel					.WAIT	\
+		bootstrap
+	@echo "${RST}"
+	@echo "${BYELLOW} -> Installing distribution files into ‘${DISTBASE}’${RST} - "
+	@echo "${YELLOW}[COPY] ${DGREEN}Copying operating system elf images to ${GREEN}${DISTBASE}${GREEN}${PROMPT_LINE_SUFFIX}${RST} "
+	${Q}mkdir -p ${DISTBASE}
+	${Q}mkdir -p ${DISTBASE}/flash
+	${Q}mkdir -p ${DISTBASE}/flash/srec ${DISTBASE}/flash/ihex
+	${Q}(cd ${O_BASE}/architectures/${ARCH}/ && 									\
+		for file in *.elf *.ELF *.bin *.srec *.ihex; do 						\
+			ls $$file > /dev/null 2>&1 || continue;								\
+			new_filename=`echo $$file | sed 's/\(.*\)/Sybsilonii_\1/'`; 	\
+			cp $$file ${DISTBASE}/$$new_filename;									\
+		done 																					\
+	)
+	@echo "${YELLOW}[COPY] ${DGREEN}Copying operating system bootstrap images to ${GREEN}${DISTBASE}${GREEN}${PROMPT_LINE_SUFFIX}${RST} "
+	-${Q}cp ${O_BASE}/architectures/${ARCH}/bootstrap/*.bin ${DISTBASE} >/dev/null 2>&1 || echo > /dev/null 2>&1
+	-${Q}cp ${O_BASE}/architectures/${ARCH}/bootstrap/*.bootimg ${DISTBASE} >/dev/null 2>&1 || echo > /dev/null 2>&1
+	@echo "${YELLOW}[COPY] ${DGREEN}Copying operating system flash images to ${GREEN}${DISTBASE}/flash${GREEN}${PROMPT_LINE_SUFFIX}${RST} "
+	-${Q}cp ${O_BASE}/architectures/${ARCH}/bootstrap/flash/*.srec ${DISTBASE}/flash/srec >/dev/null 2>&1 || echo > /dev/null 2>&1
+	-${Q}cp ${O_BASE}/architectures/${ARCH}/bootstrap/flash/*.ihex ${DISTBASE}/flash/ihex >/dev/null 2>&1 || echo > /dev/null 2>&1
+.if defined(CONFIG_BOOTSTRAP_UEFI) && "${CONFIG_BOOTSTRAP_UEFI}" == "yes"
+	@echo "${YELLOW}[COPY] ${DGREEN}Copying operating system UEFI images to ${GREEN}${DISTBASE}/UEFI${GREEN}${PROMPT_LINE_SUFFIX}${RST} "
+	${Q}mkdir -p ${DISTBASE}/UEFI
+	-${Q}cp ${O_BASE}/architectures/${ARCH}/bootstrap/UEFI/*.efi ${DISTBASE}/UEFI ${verbose-redirect}
+	-${Q}cp ${O_BASE}/architectures/${ARCH}/bootstrap/UEFI/*.bin ${DISTBASE}/UEFI ${verbose-redirect}
+	-${Q}cp ${O_BASE}/architectures/${ARCH}/bootstrap/UEFI/*.bootimg ${DISTBASE}/UEFI ${verbose-redirect}
+	-${Q}cp ${O_BASE}/architectures/${ARCH}/bootstrap/UEFI/*.srec ${DISTBASE}/UEFI/flash/srec ${verbose-redirect}
+	-${Q}cp ${O_BASE}/architectures/${ARCH}/bootstrap/UEFI/*.ihex ${DISTBASE}/UEFI/flash/ihex ${verbose-redirect}
+.endif
+	${Q}${.MAKE} ${.CMDLINEFLAGS} -fmakedefs/Makefile.images
+	${stage-complete-msg}
+
+.PHONY: generate-images
+generate-images:
+	${Q}${.MAKE} ${.CMDLINEFLAGS} -fmakedefs/Makefile.images
+
+.PHONY: install-distribution
+install-distribution:
+	@echo
+	@echo "${BWHITE} -> Installing Sybsilonii-MSSEC files into ${INSTALL_DIR}${RST} - "
+	@echo
+	${stage-complete-msg}
+
+.PHONY: build-dlko-modules
+build-dlko-modules:
+
+.PHONY: install-dlko-modules
+install-dlko-modules:
+	@echo
+	@echo "${BWHITE} -> Installing Sybsilonii-MSSEC runtime kernel loadable modules into ‘${INSTALL_DIR}’${RST} - "
+	@echo
+	${Q}${.MAKE} ${.CMDLINEFLAGS} DESTDIR=${INSTALL_DIR} install_modules
+	${stage-complete-msg}
+
+.PHONY: install-kernel-headers
+install-kernel-headers:
+	@echo
+	@echo "${BWHITE} -> Installing the Sybsilonii-MSSEC kernel headers into ‘${INSTALL_DIR}’${RST} - "
+	@echo
+	${Q}${.MAKE} ${.CMDLINEFLAGS} DESTDIR=${INSTALL_DIR} install_headers
+	${stage-complete-msg}
+
+copy-legal-stuff: prepare-environment .WAIT copy-licenses
+	@cp ${BASEDIR}/LICENSE ${O_BASE}
+	@cp ${BASEDIR}/README ${O_BASE}
+	@cp ${BASEDIR}/COPYRIGHT ${O_BASE}
+	@cp ${BASEDIR}/documentation/ORGANIZATIONS ${O_BASE}
+
+ctags:
+	@echo -n "Generating Ctags code cross-reference index file... "
+	${Q}ctags -R -f ${O_BASE}/tags
+	@echo "OK (${O_BASE}/tags)"
+
+cscope:
+	@echo -n "Generating Cscope code cross-reference index file... "
+	${Q}cscope -R -bk -f ${O_BASE}/cscope.out
+	@echo "OK (${O_BASE}/cscope.out)"
+
+.PHONY: build
+build:												\
+		prepare-environment			.WAIT		\
+		validate-configuration		.WAIT		\
+		generate-timestamp-string	.WAIT		\
+		copy-legal-stuff				.WAIT		\
+		host-tools
+	@mkdir -p ${O_BASE}/BUILD 2>/dev/null
+	@rm -f ${O_BASE}/BUILD/end_build_time
+	@${date} > ${O_BASE}/BUILD/start_build_time
+	@echo "${RST}"
+	@echo "${BWHITE} -> Building the Sybsilonii-MSSEC system for ${PRETTY_ARCH} in ${O}${RST} -: "
+	@echo "${RST}"
+	${Q}${.MAKE} ${.CMDLINEFLAGS} -fmakedefs/Makefile.build
+	@${date} > ${O_BASE}/BUILD/end_build_time
+	${stage-complete-msg}
+
+.PHONY: host-tools
+host-tools:											\
+		prepare-environment			.WAIT		\
+		validate-configuration		.WAIT		\
+		generate-timestamp-string	.WAIT		\
+		copy-legal-stuff
+	@echo "${RST}"
+	@echo "${BWHITE} -> Building the required tools for the local host (${HOST_ARCH})${RST} -: "
+	@echo "${RST}"
+	${Q}${.MAKE} ${.CMDLINEFLAGS} -fmakedefs/Makefile.tools
+	${stage-complete-msg}
+
+.PHONY: kernel
+kernel:																							\
+		${O_BASE}/architectures/${ARCH}/kernel/kernel.elf				.WAIT		\
+		${O_BASE}/architectures/${ARCH}/kernel/kernel.bin				.WAIT		\
+		${O_BASE}/VERSION timestamp generate-initial-build-seqnum	.WAIT		\
+		kernel_debug
+
+.PHONY: kernel-modules
+kernel-modules:													\
+						prepare-environment			.WAIT		\
+						validate-configuration		.WAIT		\
+						copy-legal-stuff				.WAIT		\
+						build								.WAIT		\
+						${O_BASE}/kernel/modules.o				\
+						${O_BASE}/kernel/directory.o
+	${stage-complete-msg}
+	@echo "${RST}"
+
+${O_BASE}/kernel/modules.asm::
+	@echo "${BWHITE} -> Linking built-in kernel modules for ${PRETTY_ARCH}${RST} -: "
+.call mkdir-child-subdirectories-explicit ${O_BASE}/kernel
+	${Q}echo '.section .modules.objects, "a", @progbits' > ${.TARGET}
+	${Q}for _subdir in ${SUBDIRS}; do																																								\
+		${.MAKE} ${.CMDLINEFLAGS} -C $${_subdir} MASTER_EMBEDDED_KMODULES_FILE=${.TARGET} add_subdir_kmodule SUPRESS_BEGIN_TARGET=y SUPRESS_END_TARGET=y &		\
+	done; wait
+
+${O_BASE}/kernel/modules.o: ${O_BASE}/kernel/modules.asm
+.call assemble-source-file-explicit ${O_BASE}/kernel/modules.asm,${O_BASE}/kernel/modules.o
+
+${O_BASE}/kernel/directory.hdr.bin: ${O_BASE}/kernel/modules.asm
+	${Q}cat ${.ALLSRC} | grep -E '.incbin' | sed 's/\.incbin[[:space:]]\+//' | xargs ${O_BASE}/host-tools/genkmodsdir/genkmodsdir ${O_BASE}/kernel/directory.hdr.bin ${verbose-stderr-redirect}
+
+${O_BASE}/kernel/directory.asm: ${O_BASE}/kernel/directory.hdr.bin
+	${Q}echo '.section .modules.directory, "a", @progbits' > ${.TARGET}
+	${Q}echo '.incbin "${O_BASE}/kernel/directory.hdr.bin"' >> ${.TARGET}
+
+${O_BASE}/kernel/directory.o: ${O_BASE}/kernel/directory.asm
+.call assemble-source-file-explicit ${O_BASE}/kernel/directory.asm,${O_BASE}/kernel/directory.o
+
+.PHONY: device-drivers
+device-drivers:															\
+						prepare-environment			.WAIT				\
+						validate-configuration		.WAIT				\
+						copy-legal-stuff				.WAIT				\
+						build								.WAIT				\
+						sysroot-headers									\
+						sysroot-libs					.WAIT				\
+						${O_BASE}/drivers/drivers.o					\
+						${O_BASE}/drivers/directory.o
+	${stage-complete-msg}
+
+${O_BASE}/drivers/drivers.asm::
+	@echo "${BWHITE} -> Linking built-in device drivers for ${PRETTY_ARCH}${RST} -: "
+.call mkdir-child-subdirectories-explicit ${O_BASE}/drivers
+	${Q}echo '.section .drivers.objects, "a", @progbits' > ${O_BASE}/drivers/drivers.asm
+	${Q}for _subdir in ${SUBDIRS}; do																																								\
+		${.MAKE} ${.CMDLINEFLAGS} -C $${_subdir} MASTER_EMBEDDED_KDRIVERS_FILE=${.TARGET} add_subdir_kdriver SUPRESS_BEGIN_TARGET=y SUPRESS_END_TARGET=y &		\
+	done; wait
+
+${O_BASE}/drivers/drivers.o: ${O_BASE}/drivers/drivers.asm
+.call assemble-source-file-explicit ${O_BASE}/drivers/drivers.asm,${O_BASE}/drivers/drivers.o
+
+${O_BASE}/drivers/directory.hdr.bin: ${O_BASE}/drivers/drivers.asm
+	${Q}cat ${.ALLSRC} | grep -E '.incbin' | sed 's/\.incbin[[:space:]]\+//' | xargs ${O_BASE}/host-tools/genkmodsdir/genkmodsdir ${O_BASE}/drivers/directory.hdr.bin ${verbose-stderr-redirect}
+
+${O_BASE}/drivers/directory.asm: ${O_BASE}/drivers/directory.hdr.bin
+	${Q}echo '.section .drivers.directory, "a", @progbits' > ${O_BASE}/drivers/directory.asm
+	${Q}echo '.incbin "${O_BASE}/drivers/directory.hdr.bin"' >> ${O_BASE}/drivers/directory.asm
+
+${O_BASE}/drivers/directory.o: ${O_BASE}/drivers/directory.asm
+.call assemble-source-file-explicit ${O_BASE}/drivers/directory.asm,${O_BASE}/drivers/directory.o
+
+.PHONY: prepare-sysroot
+prepare-sysroot:
+	@echo "${RST}"
+	${Q}${.MAKE} ${.CMDLINEFLAGS} -fmakedefs/Makefile.userland prepare-sysroot SUPRESS_BEGIN_TARGET=1 SUPRESS_END_TARGET=1
+	${Q}${.MAKE} ${.CMDLINEFLAGS} -fmakedefs/Makefile.driver prepare-sysroot SUPRESS_BEGIN_TARGET=1 SUPRESS_END_TARGET=1
+	${stage-complete-msg}
+
+.PHONY: sysroot-headers
+sysroot-headers:	prepare-environment			.WAIT		\
+						validate-configuration		.WAIT		\
+						copy-legal-stuff				.WAIT		\
+						prepare-sysroot
+.if "${.TARGETS:Msysroot-headers}" == "sysroot-headers" ||	\
+		"${.TARGETS:Msysroot}" == "sysroot" ||						\
+		!exists(${USERLAND_SYSROOT}/${INSTALL_DONE_FLAG})
+	@echo "${RST}"
+	${Q}${.MAKE} ${.CMDLINEFLAGS} -fmakedefs/Makefile.userland sysroot-headers SUPRESS_BEGIN_TARGET=1 SUPRESS_END_TARGET=1
+	${stage-complete-msg}
+.endif
+.if "${.TARGETS:Msysroot-headers}" == "sysroot-headers" ||	\
+		"${.TARGETS:Msysroot}" == "sysroot" ||						\
+		!exists(${DRIVER_SYSROOT}/${INSTALL_DONE_FLAG})
+	@echo "${RST}"
+	${Q}${.MAKE} ${.CMDLINEFLAGS} -fmakedefs/Makefile.driver sysroot-headers SUPRESS_BEGIN_TARGET=1 SUPRESS_END_TARGET=1
+	${stage-complete-msg}
+.endif
+
+.PHONY: sysroot-libs
+sysroot-libs:	prepare-environment			.WAIT		\
+					validate-configuration		.WAIT		\
+					copy-legal-stuff				.WAIT		\
+					prepare-sysroot
+	@echo "${RST}"
+	${Q}${.MAKE} ${.CMDLINEFLAGS} -fmakedefs/Makefile.driver sysroot-libraries SUPRESS_BEGIN_TARGET=1 SUPRESS_END_TARGET=1
+	${Q}${.MAKE} ${.CMDLINEFLAGS} -fmakedefs/Makefile.userland sysroot-libraries SUPRESS_BEGIN_TARGET=1 SUPRESS_END_TARGET=1
+	${stage-complete-msg}
+	@echo "${RST}"
+
+.PHONY: sysroot
+sysroot:	prepare-environment			.WAIT		\
+			validate-configuration		.WAIT		\
+			copy-legal-stuff				.WAIT		\
+			prepare-sysroot				.WAIT		\
+			sysroot-headers				.WAIT		\
+			sysroot-libs
+
+.PHONY: userland-programs
+userland-programs: prepare-environment			.WAIT		\
+						 validate-configuration		.WAIT		\
+						 copy-legal-stuff				.WAIT		\
+						 build										\
+						 sysroot-headers							\
+						 sysroot-libs
+	@echo "${RST}"
+	@echo "${BWHITE} -> Building userland programs and startup program for ${PRETTY_ARCH}${RST} -: "
+	${Q}${.MAKE} ${.CMDLINEFLAGS} -fmakedefs/Makefile.userland builtin-userland
+	${stage-complete-msg}
+	@echo "${RST}"
+
+LINKER_SCRIPT_INCLUDE_ORDER = \
+	library									\
+	architectures/${ARCH}				\
+	memory-management						\
+	kernel\hal								\
+	frameworks								\
+	subsystems								\
+	kernel
+
+LINKER_SCRIPT_DISCARD_SUBDIRS =
+
+.PHONY: master_objects_library
+master_objects_library:
+	@echo ${PROMPT_LINE_PREFIX}"${YELLOW} [KERNEL:LAYOUT:lib] ${GREEN}Generating the master static objects library file ${FNCOLOR}‘*/${SUBDIR_OBJS_LIB}’${RST}${PROMPT_LINE_SUFFIX} "
+	${Q}{ rm -f ${O_BASE}/kernel/kernel.mri || cat > ${O_BASE}/kernel/kernel.mri < /dev/null; } > /dev/null
+	${Q}{ rm -f ${O_BASE}/${SUBDIR_OBJS_LIB} || cat > ${O_BASE}/${SUBDIR_OBJS_LIB} < /dev/null; } > /dev/null
+	${Q}echo 'CREATE ${O_BASE}/${SUBDIR_OBJS_LIB};' >> ${O_BASE}/kernel/kernel.mri
+	${Q}for _subdir in ${SUBDIRS}; do																																																			\
+		${.MAKE} ${.CMDLINEFLAGS} -C $${_subdir} MASTER_MRI_FILE=${O_BASE}/kernel/kernel.mri SUBDIR_OBJS_LIB=${SUBDIR_OBJS_LIB} SUPRESS_BEGIN_TARGET=1 SUPRESS_END_TARGET=1 add_subdir_lib &	\
+	done; wait
+	${Q}echo 'SAVE;' >> ${O_BASE}/kernel/kernel.mri
+	${Q}echo 'END;' >> ${O_BASE}/kernel/kernel.mri
+	${Q}${AR} -M < ${O_BASE}/kernel/kernel.mri
+	${Q}${RANLIB} ${O_BASE}/${SUBDIR_OBJS_LIB}
+	@echo ${PROMPT_LINE_PREFIX}"${YELLOW}"" [KERNEL:LAYOUT:lds] ""${GREEN}Combining the kernel linker layout scripts ${FNCOLOR}(*/layout.lds)${GREEN}${RST}${PROMPT_LINE_SUFFIX} "
+	${Q}mkdir -p ${O_BASE}/kernel/linker > /dev/null 2>&1
+	${Q}{ rm -f ${COMBINED_LINKER_SCRIPT_INCLUDE_FILE} || echo -n > ${COMBINED_LINKER_SCRIPT_INCLUDE_FILE}; } > /dev/null
+	${Q}cat > ${COMBINED_LINKER_SCRIPT_INCLUDE_FILE} < /dev/null
+	${Q}for _subdir in ${SUBDIRS}; do																																																		\
+		${.MAKE} ${.CMDLINEFLAGS} -C $${_subdir} MASTER_LINKER_SCRIPT_FILE=${COMBINED_LINKER_SCRIPT_INCLUDE_FILE} SUPRESS_BEGIN_TARGET=1 SUPRESS_END_TARGET=1 add_subdir_linker_scripts	&	\
+	done; wait
+	${Q}mv ${COMBINED_LINKER_SCRIPT_INCLUDE_FILE} ${COMBINED_LINKER_SCRIPT_INCLUDE_FILE}.i
+	${Q}cat > ${COMBINED_LINKER_SCRIPT_INCLUDE_FILE} < /dev/null
+.for _subdir in ${LINKER_SCRIPT_INCLUDE_ORDER}
+	-${Q}grep "${O_BASE}/${_subdir}/" ${COMBINED_LINKER_SCRIPT_INCLUDE_FILE}.i >> ${COMBINED_LINKER_SCRIPT_INCLUDE_FILE} 2>/dev/null || echo > /dev/null 2>&1
+.endfor
+.undef _subdir
+	${Q}cat > ${COMBINED_LINKER_SCRIPT_INCLUDE_FILE}.unsorted.i < /dev/null
+.for _subdir in ${LINKER_SCRIPT_INCLUDE_ORDER}
+	-${Q}grep -v "${O_BASE}/${_subdir}/" ${COMBINED_LINKER_SCRIPT_INCLUDE_FILE}.i >> ${COMBINED_LINKER_SCRIPT_INCLUDE_FILE}.unsorted.i 2>/dev/null || echo > /dev/null 2>&1
+	-${Q}mv ${COMBINED_LINKER_SCRIPT_INCLUDE_FILE}.unsorted.i ${COMBINED_LINKER_SCRIPT_INCLUDE_FILE}.i
+.endfor
+.undef _subdir
+.for _subdir in ${LINKER_SCRIPT_DISCARD_SUBDIRS}
+	-${Q}grep -v "${O_BASE}/${_subdir}/" ${COMBINED_LINKER_SCRIPT_INCLUDE_FILE}.i >> ${COMBINED_LINKER_SCRIPT_INCLUDE_FILE}.discarded.i 2>/dev/null || echo > /dev/null 2>&1
+	-${Q}mv ${COMBINED_LINKER_SCRIPT_INCLUDE_FILE}.discarded.i ${COMBINED_LINKER_SCRIPT_INCLUDE_FILE}.i
+.endfor
+.undef _subdir
+	${Q}cat ${COMBINED_LINKER_SCRIPT_INCLUDE_FILE}.i >> ${COMBINED_LINKER_SCRIPT_INCLUDE_FILE}
+	-${Q}mkdir -p ${COMBINED_LINKER_SCRIPT_INCLUDE_FILE:H}/analysis > /dev/null 2>&1
+	-${Q}mv ${COMBINED_LINKER_SCRIPT_INCLUDE_FILE}.i ${COMBINED_LINKER_SCRIPT_INCLUDE_FILE:H}/analysis/
+	${Q}${CPP} -M -MM -MMD -MF${COMBINED_LINKER_SCRIPT_INCLUDE_FILE}.deps.i ${COMBINED_LINKER_SCRIPT_INCLUDE_FILE}
+	${Q}cat ${COMBINED_LINKER_SCRIPT_INCLUDE_FILE}.deps.i | sed 's/.*:[[:space:]]*\\//' | sed 's/${COMBINED_LINKER_SCRIPT_INCLUDE_FILE:S,/,\/,g}[[:space:]]*/${COMBINED_LINKER_SCRIPT_INCLUDE_FILE:S,/,\/,g}: /' > ${COMBINED_LINKER_SCRIPT_INCLUDE_FILE}.deps || mv ${COMBINED_LINKER_SCRIPT_INCLUDE_FILE}.deps.i ${COMBINED_LINKER_SCRIPT_INCLUDE_FILE:H}/analysis/
+	-${Q}mv ${COMBINED_LINKER_SCRIPT_INCLUDE_FILE}.deps.i ${COMBINED_LINKER_SCRIPT_INCLUDE_FILE:H}/analysis/
+	${stage-complete-msg}
+	@echo
+
+.if defined(CONFIG_KERNEL_DEBUGGING_DWARF) && "${CONFIG_KERNEL_DEBUGGING_DWARF}" == "yes"
+_kdbgobjs = ${O_BASE}/architectures/${ARCH}/kernel/debugging/kdbgsections.o
+.else
+_kdbgobjs =
+.endif
+
+.if defined(CONFIG_KERNEL_DEBUGGING_DWARF) && "${CONFIG_KERNEL_DEBUGGING_DWARF}" == "yes"
+kernel-debug = dwarf-debug
+.else
+kernel-debug =
+.endif
+
+${COMBINED_LINKER_SCRIPT_INCLUDE_FILE}:
+	${Q}${.MAKE} ${.CMDLINEFLAGS} -f${BASEDIR}/kernel/linker/Makefile
+
+${O_BASE}/kernel/linker/kernel_layout.lds: 						\
+		${BASEDIR}/kernel/linker/kernel_layout.lds	.WAIT		\
+		${COMBINED_LINKER_SCRIPT_INCLUDE_FILE}
+.call preprocess-linker-script-quiet kernel/linker/kernel_layout.lds,${O_BASE}/kernel/linker/kernel_layout.lds,${O_BASE}/kernel/linker
+
+.ifdef DEBUG
+.PRECIOUS: ${O_BASE}/kernel/final.lds
+.endif
+
+${O_BASE}/kernel/final.lds:							\
+		${O_BASE}/kernel/linker/kernel_layout.lds
+
+.ifdef DEBUG
+.PRECIOUS: ${O_BASE}/architectures/${ARCH}/kernel/kernel.o
+.endif
+
+${O_BASE}/architectures/${ARCH}/kernel/kernel.o: 						\
+		build																.WAIT		\
+		master_objects_library 										.WAIT		\
+		${KOBJS}															.WAIT		\
+		${O_BASE}/architectures/${ARCH}/kernel/layout.lds	.WAIT		\
+		${O_BASE}/kernel/linker/kernel_layout.lds
+	${Q}mkdir -p ${O_BASE}/architectures/${ARCH}/kernel/intermediate/
+	@echo ${PROMPT_LINE_PREFIX}"${YELLOW}[LINK] ${UNDERLINE}${BKG_WHITE}${BLUE}Link Stage #1:${RST}${GREEN} Linking the intermediate relocatable kernel object${RST} ${FNCOLOR}‘${.TARGET:S,^${O_BASE}/,,}’${RST}${PROMPT_LINE_SUFFIX} "
+.call generate-kernel-image-relocatable ${O_BASE}/${SUBDIR_OBJS_LIB},${.TARGET},${O_BASE}/kernel/linker/kernel_layout.lds
+	@echo ${PROMPT_LINE_PREFIX}"${YELLOW} [SYM] ${GREEN}Generating relocatable runtime kernel symbols table in ${FNCOLOR}‘${.TARGET:S,^${O_BASE}/,,}’${LGREEN}${PROMPT_LINE_SUFFIX}${RST} "
+	${Q}${O_BASE}/host-tools/genksymstab/genksymstab ${.TARGET} - - ${.TARGET:H}/intermediate/symsdir.bin ${verbose-redirect}
+	${Q}cp ${.TARGET} ${.TARGET:H}/intermediate/kernel.syms.o ${verbose-redirect}
+	${Q}${ELFCOPY} --dump-section .symtab=${O_BASE}/architectures/${ARCH}/kernel/intermediate/symtab.bin ${O_BASE}/architectures/${ARCH}/kernel/kernel.o
+	${Q}${ELFCOPY} --dump-section .strtab=${O_BASE}/architectures/${ARCH}/kernel/intermediate/strtab.bin ${O_BASE}/architectures/${ARCH}/kernel/kernel.o
+	${Q}${ELFCOPY} --add-section .ksymsdir=${O_BASE}/architectures/${ARCH}/kernel/intermediate/symsdir.bin ${O_BASE}/architectures/${ARCH}/kernel/intermediate/kernel.syms.o
+	${Q}${ELFCOPY} --add-section .ksymstab=${O_BASE}/architectures/${ARCH}/kernel/intermediate/symtab.bin ${O_BASE}/architectures/${ARCH}/kernel/intermediate/kernel.syms.o
+	${Q}${ELFCOPY} --add-section .kstrstab=${O_BASE}/architectures/${ARCH}/kernel/intermediate/strtab.bin ${O_BASE}/architectures/${ARCH}/kernel/intermediate/kernel.syms.o
+	${Q}${ELFCOPY} --dump-section .symtab=${O_BASE}/architectures/${ARCH}/kernel/intermediate/symtab.bin ${O_BASE}/architectures/${ARCH}/kernel/intermediate/kernel.syms.o
+	${Q}${ELFCOPY} --dump-section .strtab=${O_BASE}/architectures/${ARCH}/kernel/intermediate/strtab.bin ${O_BASE}/architectures/${ARCH}/kernel/intermediate/kernel.syms.o
+	${Q}rm -f ${.TARGET:H}/intermediate/kernel.syms.o
+	${Q}${ELFCOPY} --add-section .ksymsdir=${O_BASE}/architectures/${ARCH}/kernel/intermediate/symsdir.bin ${O_BASE}/architectures/${ARCH}/kernel/kernel.o
+	${Q}${ELFCOPY} --add-section .ksymstab=${O_BASE}/architectures/${ARCH}/kernel/intermediate/symtab.bin ${O_BASE}/architectures/${ARCH}/kernel/kernel.o
+	${Q}${ELFCOPY} --add-section .kstrstab=${O_BASE}/architectures/${ARCH}/kernel/intermediate/strtab.bin ${O_BASE}/architectures/${ARCH}/kernel/kernel.o
+	${Q}${ELFCOPY} --set-section-flags=.ksymsdir=alloc,readonly ${O_BASE}/architectures/${ARCH}/kernel/kernel.o
+	${Q}${ELFCOPY} --set-section-flags=.ksymstab=alloc,readonly ${O_BASE}/architectures/${ARCH}/kernel/kernel.o
+	${Q}${ELFCOPY} --set-section-flags=.kstrstab=alloc,readonly ${O_BASE}/architectures/${ARCH}/kernel/kernel.o
+	${stage-complete-msg}
+
+.ifdef DEBUG
+.PRECIOUS:  ${O_BASE}/architectures/${ARCH}/kernel/kernel.elf
+.endif
+
+${O_BASE}/architectures/${ARCH}/kernel/kernel.elf:											\
+		build ${_kdbgobjs}																.WAIT		\
+		${O_BASE}/architectures/${ARCH}/kernel/kernel.o 						.WAIT		\
+		${O_BASE}/architectures/${ARCH}/kernel/intermediate/symtab.bin		.WAIT		\
+		${O_BASE}/architectures/${ARCH}/kernel/intermediate/strtab.bin		.WAIT		\
+		${O_BASE}/kernel/final.lds
+	@echo ${PROMPT_LINE_PREFIX}"${YELLOW}[LINK] ${UNDERLINE}${BKG_WHITE}${BLUE}Link Stage #2:${RST}${GREEN} Linking the final kernel image${RST} ${FNCOLOR}‘${.TARGET:S,^${O_BASE}/,,}’${RST}${PROMPT_LINE_SUFFIX} "
+.call generate-kernel-image-final ${O_BASE}/architectures/${ARCH}/kernel/kernel.o ${_kdbgobjs},${.TARGET},${O_BASE}/kernel/final.lds
+	${Q}${ELFCOPY} --rename-section .eh_frame=.stackunwind ${.TARGET}
+	-${Q}mv ${O_BASE}/architectures/${ARCH}/kernel/analysis/kernel.elf.map ${.TARGET:H}/Symbols.map
+	-${Q}${ELFREAD} -Wa ${O_BASE}/architectures/${ARCH}/kernel/kernel.elf > ${O_BASE}/architectures/${ARCH}/kernel/analysis/kernel.elf.objdump ${verbose-stderr-redirect}
+	@echo ${PROMPT_LINE_PREFIX}"${YELLOW} [SYM] ${GREEN}Generating the final runtime kernel symbols table and directory in ${FNCOLOR}‘${.TARGET:S,^${O_BASE}/,,}’${LGREEN}${PROMPT_LINE_SUFFIX}${RST} "
+	${Q}${O_BASE}/host-tools/genksymstab/genksymstab ${.TARGET} ${.TARGET:H}/ksymstab.bin ${.TARGET:H}/kstrstab.bin ${.TARGET:H}/ksymsdir.bin ${verbose-redirect} ${verbose-stderr-redirect}
+	${Q}${ELFCOPY} --update-section .ksymsdir=${O_BASE}/architectures/${ARCH}/kernel/ksymsdir.bin ${O_BASE}/architectures/${ARCH}/kernel/kernel.elf
+	${Q}${ELFCOPY} --update-section .ksymstab=${O_BASE}/architectures/${ARCH}/kernel/ksymstab.bin ${O_BASE}/architectures/${ARCH}/kernel/kernel.elf
+	${Q}${ELFCOPY} --update-section .kstrstab=${O_BASE}/architectures/${ARCH}/kernel/kstrstab.bin ${O_BASE}/architectures/${ARCH}/kernel/kernel.elf
+	${Q}${ELFCOPY} --set-section-flags=.ksymsdir=alloc,load,readonly ${O_BASE}/architectures/${ARCH}/kernel/kernel.elf
+	${Q}${ELFCOPY} --set-section-flags=.ksymstab=alloc,load,readonly ${O_BASE}/architectures/${ARCH}/kernel/kernel.elf
+	${Q}${ELFCOPY} --set-section-flags=.kstrstab=alloc,load,readonly ${O_BASE}/architectures/${ARCH}/kernel/kernel.elf
+	${Q}${ELFCOPY} --set-section-flags=.kdbginfo=alloc,readonly ${O_BASE}/architectures/${ARCH}/kernel/kernel.elf
+	${Q}${ELFCOPY} --dump-section-headers ${O_BASE}/architectures/${ARCH}/kernel/kernel.shdrs.bin ${O_BASE}/architectures/${ARCH}/kernel/kernel.elf
+	${stage-complete-msg}
+
+kernel.elf:																\
+		${O_BASE}/architectures/${ARCH}/kernel/kernel.elf
+
+${O_BASE}/architectures/${ARCH}/kernel/intermediate/kernel_ksyms: ${O_BASE}/architectures/${ARCH}/kernel/kernel.elf
+.if !defined(CONFIG_KERNEL_DEBUGGING) || "${CONFIG_KERNEL_DEBUGGING}" != "yes"
+	@echo ${PROMPT_LINE_PREFIX}"${YELLOW} [SYM] ${GREEN}Stripping non-.exported kernel symbols from the kernel object ‘${LGREEN}${.ALLSRC:S,^${O_BASE}/,,}${GREEN}’ into ‘${LGREEN}${.TARGET:T}${GREEN}’${RST}${PROMPT_LINE_SUFFIX} "
+	${Q}cp -f ${.ALLSRC} ${.TARGET}
+.if defined(CONFIG_KERNEL_SYMBOLS_LOCALS) && "${CONFIG_KERNEL_SYMBOLS_LOCALS}" == "yes"
+	${Q}${STRIP} -g ${.TARGET}
+.else
+	${Q}${STRIP} -gXx ${.TARGET}
+.endif
+.endif # !CONFIG_KERNEL_DEBUGGING
+
+${O_BASE}/architectures/${ARCH}/kernel/intermediate/kernel_ksyms.o: ${O_BASE}/architectures/${ARCH}/kernel/kernel.o
+.if !defined(CONFIG_KERNEL_DEBUGGING) || "${CONFIG_KERNEL_DEBUGGING}" != "yes"
+	@echo ${PROMPT_LINE_PREFIX}"${YELLOW} [SYM] ${GREEN}Stripping non-.exported kernel symbols from the kernel object ‘${LGREEN}${.ALLSRC:S,^${O_BASE}/,,}${GREEN}’ into ‘${LGREEN}${.TARGET:T}${GREEN}’${RST}${PROMPT_LINE_SUFFIX} "
+	${Q}cp -f ${.ALLSRC} ${.TARGET}
+.if defined(CONFIG_KERNEL_SYMBOLS_LOCALS) && "${CONFIG_KERNEL_SYMBOLS_LOCALS}" == "yes"
+	${Q}${STRIP} -g ${.TARGET}
+.else
+	${Q}${STRIP} -gXx ${.TARGET}
+.endif
+.endif # !CONFIG_KERNEL_DEBUGGING
+
+${O_BASE}/architectures/${ARCH}/kernel/kernel.bin:												\
+		${O_BASE}/architectures/${ARCH}/kernel/kernel.elf							.WAIT		\
+		kernel_debug																			.WAIT		\
+		${O_BASE}/architectures/${ARCH}/kernel/kernel.o								.WAIT		\
+		${O_BASE}/architectures/${ARCH}/kernel/intermediate/kernel_ksyms.o	.WAIT		\
+		${O_BASE}/architectures/${ARCH}/kernel/intermediate/symtab.bin						\
+		${O_BASE}/architectures/${ARCH}/kernel/intermediate/strtab.bin
+	@echo ${PROMPT_LINE_PREFIX}"${YELLOW}[LINK] ${UNDERLINE}${GREEN}Generating kernel Flash binary image${RST} ${FNCOLOR}‘${.TARGET:S,^${O_BASE}/,,}’${RST}${PROMPT_LINE_SUFFIX}${RST} "
+	${Q}${ELFCOPY} --set-section-flags=.ksymsdir=alloc,load,readonly ${O_BASE}/architectures/${ARCH}/kernel/kernel.elf ${verbose-redirect}
+	${Q}${ELFCOPY} --set-section-flags=.ksymstab=alloc,load,readonly ${O_BASE}/architectures/${ARCH}/kernel/kernel.elf ${verbose-redirect}
+	${Q}${ELFCOPY} --set-section-flags=.kstrstab=alloc,load,readonly ${O_BASE}/architectures/${ARCH}/kernel/kernel.elf ${verbose-redirect}
+.call generate-boot-file ${.TARGET},${O_BASE}/architectures/${ARCH}/kernel/kernel.elf
+	${Q}${ELFCOPY} --set-section-flags=.ksymsdir=alloc,readonly ${O_BASE}/architectures/${ARCH}/kernel/kernel.elf ${verbose-redirect}
+	${Q}${ELFCOPY} --set-section-flags=.ksymstab=alloc,readonly ${O_BASE}/architectures/${ARCH}/kernel/kernel.elf ${verbose-redirect}
+	${Q}${ELFCOPY} --set-section-flags=.kstrstab=alloc,readonly ${O_BASE}/architectures/${ARCH}/kernel/kernel.elf ${verbose-redirect}
+
+###############################################################################
+##                                                                           ##
+##  Runtime kernel symbol information                                        ##
+##                                                                           ##
+###############################################################################
+
+.if defined(CONFIG_KERNEL_SYMBOLS) && "${CONFIG_KERNEL_SYMBOLS}" == "yes"
+
+.PHONY: check_ksyms_table
+check_ksyms_table:																				\
+		${O_BASE}/architectures/${ARCH}/kernel/kernel.elf								\
+		${O_BASE}/architectures/${ARCH}/kernel/kernel.o							.WAIT	\
+		${O_BASE}/architectures/${ARCH}/kernel/intermediate/ksymstab.bin			\
+		${O_BASE}/architectures/${ARCH}/kernel/intermediate/kstrstab.bin
+	@echo ${PROMPT_LINE_PREFIX}"${YELLOW} [SYM] ${GREEN}Checking the validity of the kernel symbols table in ‘${LGREEN}${.ALLSRC:S,^${O_BASE}/,,}${GREEN}’${RST}${PROMPT_LINE_SUFFIX} "
+	${Q}O=${O_BASE}/architectures/${ARCH}/kernel/intermediate objcopy=${OBJCOPY} readelf=${READELF} ${O_BASE}/host-tools/scripts/checksymstab ${O_BASE}/host-tools ${.ALLSRC} .ksymstab=${O_BASE}/architectures/${ARCH}/kernel/intermediate/ksymstab.bin .kstrstab=${O_BASE}/architectures/${ARCH}/kernel/intermediate/kstrstab.bin .ksymsdir=${O_BASE}/architectures/${ARCH}/kernel/intermediate/ksymsdir.bin ${silent-redirect}
+	${PRINT_SUCCESS_PROMPT}
+
+.else # !CONFIG_KERNEL_SYMBOLS
+
+.PHONY: ${O_BASE}/architectures/${ARCH}/kernel/intermediate/ksymstab.bin
+${O_BASE}/architectures/${ARCH}/kernel/intermediate/ksymstab.bin:
+check_ksyms_table:
+
+.endif # CONFIG_KERNEL_SYMBOLS
+
+#############################################################################
+##
+##  Kernel DWARF runtime debugging
+##
+#############################################################################
+
+.if defined(CONFIG_KERNEL_DEBUGGING_DWARF) && "${CONFIG_KERNEL_DEBUGGING_DWARF}" == "yes"
+
+${O_BASE}/architectures/${ARCH}/kernel/debugging/:
+.call mkdir-child-subdirectories-explicit ${.TARGET:H}
+
+.PHONY: kernel_debug
+kernel_debug: ${O_BASE}/architectures/${ARCH}/kernel/debugging/ .WAIT ${O_BASE}/architectures/${ARCH}/kernel/debugging/kernel_debug dwarf-debug
+	${stage-complete-msg}
+
+.PHONY: dwarf-debug-objects
+dwarf-debug-objects:																				\
+		${O_BASE}/architectures/${ARCH}/kernel/debugging/ 						.WAIT \
+		${O_BASE}/architectures/${ARCH}/kernel/kernel.elf 						.WAIT	\
+		${O_BASE}/architectures/${ARCH}/kernel/debugging/kdebug_frame.dwo			\
+		${O_BASE}/architectures/${ARCH}/kernel/debugging/kdebug_info.dwo			\
+		${O_BASE}/architectures/${ARCH}/kernel/debugging/kdebug_line.dwo			\
+		${O_BASE}/architectures/${ARCH}/kernel/debugging/kdebug_loc.dwo			\
+		${O_BASE}/architectures/${ARCH}/kernel/debugging/kdebug_ranges.dwo		\
+		${O_BASE}/architectures/${ARCH}/kernel/debugging/kdebug_abbrev.dwo		\
+		${O_BASE}/architectures/${ARCH}/kernel/debugging/kdebug_aranges.dwo		\
+		${O_BASE}/architectures/${ARCH}/kernel/debugging/kdebug_str.dwo
+
+.PHONY: dwarf-debug-binaries
+dwarf-debug-binaries:																			\
+		${O_BASE}/architectures/${ARCH}/kernel/debugging/						.WAIT	\
+		${O_BASE}/architectures/${ARCH}/kernel/kernel.elf						.WAIT	\
+		${O_BASE}/architectures/${ARCH}/kernel/debugging/kdebug_frame.bin			\
+		${O_BASE}/architectures/${ARCH}/kernel/debugging/kdebug_info.bin			\
+		${O_BASE}/architectures/${ARCH}/kernel/debugging/kdebug_line.bin			\
+		${O_BASE}/architectures/${ARCH}/kernel/debugging/kdebug_loc.bin			\
+		${O_BASE}/architectures/${ARCH}/kernel/debugging/kdebug_ranges.bin		\
+		${O_BASE}/architectures/${ARCH}/kernel/debugging/kdebug_abbrev.bin		\
+		${O_BASE}/architectures/${ARCH}/kernel/debugging/kdebug_aranges.bin		\
+		${O_BASE}/architectures/${ARCH}/kernel/debugging/kdebug_str.bin			\
+
+.PHONY: dwarf-debug
+dwarf-debug: dwarf-debug-objects dwarf-debug-binaries patch_kernel_debug
+
+patch_kernel_debug:							\
+		patch_kernel_debug_frame			\
+		patch_kernel_debug_info				\
+		patch_kernel_debug_line				\
+		patch_kernel_debug_loc				\
+		patch_kernel_debug_ranges			\
+		patch_kernel_debug_abbrev			\
+		patch_kernel_debug_aranges			\
+		patch_kernel_debug_str
+
+${O_BASE}/architectures/${ARCH}/kernel/debugging/kernel_debug: ${O_BASE}/architectures/${ARCH}/kernel/debugging/ .WAIT ${O_BASE}/architectures/${ARCH}/kernel/kernel.o
+.call TOOLCHAIN_execute-linker ${O_BASE}/architectures/${ARCH}/kernel/kernel.o,${.TARGET},${O_BASE}/kernel/final.lds,,generate-symbols-map,
+
+.if defined(CONFIG_KERNEL_DEBUGGING_DWARF_FRAME) && "${CONFIG_KERNEL_DEBUGGING_DWARF_FRAME}" == "yes"
+${O_BASE}/architectures/${ARCH}/kernel/debugging/kdebug_frame.dwo: ${O_BASE}/architectures/${ARCH}/kernel/kernel.elf
+	@echo ${PROMPT_LINE_PREFIX}"${YELLOW} [DWO] ${GREEN}Generating kernel runtime DWARF.debug_frame information in ${FNCOLOR}‘${.TARGET:S,^${O_BASE}/,,}’${RST}${PROMPT_LINE_SUFFIX} "
+	${Q}${O_BASE}/host-tools/binutils/elfcopy/elfcopy -j.debug_frame ${.ALLSRC} ${.TARGET}
+	${Q}${O_BASE}/host-tools/binutils/elfcopy/elfcopy --set-section-flags .debug_frame=alloc,readonly ${.TARGET}
+	${Q}chmod -f 0644 ${.TARGET}
+${O_BASE}/architectures/${ARCH}/kernel/debugging/kdebug_frame.bin: ${O_BASE}/architectures/${ARCH}/kernel/debugging/kdebug_frame.dwo
+	${Q}${O_BASE}/host-tools/binutils/elfcopy/elfcopy -O binary -j.debug_frame ${.ALLSRC} ${.TARGET}
+	${Q}chmod -f 0644 ${.TARGET}
+.else
+${O_BASE}/architectures/${ARCH}/kernel/debugging/kdebug_frame.dwo:
+${O_BASE}/architectures/${ARCH}/kernel/debugging/kdebug_frame.bin:
+.endif # CONFIG_KERNEL_DEBUGGING_DWARF_FRAME
+
+.if defined(CONFIG_KERNEL_DEBUGGING_DWARF_INFO) && "${CONFIG_KERNEL_DEBUGGING_DWARF_INFO}" == "yes"
+${O_BASE}/architectures/${ARCH}/kernel/debugging/kdebug_info.dwo: ${O_BASE}/architectures/${ARCH}/kernel/kernel.elf
+	@echo ${PROMPT_LINE_PREFIX}"${YELLOW} [DWO] ${GREEN}Generating kernel runtime DWARF.debug_info information in ${FNCOLOR}‘${.TARGET:S,^${O_BASE}/,,}’${RST}${PROMPT_LINE_SUFFIX} "
+	${Q}${O_BASE}/host-tools/binutils/elfcopy/elfcopy -j.debug_info ${.ALLSRC} ${.TARGET}
+	${Q}${O_BASE}/host-tools/binutils/elfcopy/elfcopy --set-section-flags .debug_info=alloc,readonly ${.TARGET}
+	${Q}chmod -f 0644 ${.TARGET}
+${O_BASE}/architectures/${ARCH}/kernel/debugging/kdebug_info.bin: ${O_BASE}/architectures/${ARCH}/kernel/debugging/kdebug_info.dwo
+	${Q}${O_BASE}/host-tools/binutils/elfcopy/elfcopy -O binary -j.debug_info ${.ALLSRC} ${.TARGET}
+	${Q}chmod -f 0644 ${.TARGET}
+.else
+${O_BASE}/architectures/${ARCH}/kernel/debugging/kdebug_info.dwo:
+${O_BASE}/architectures/${ARCH}/kernel/debugging/kdebug_info.bin:
+.endif # CONFIG_KERNEL_DEBUGGING_DWARF_INFO
+
+.if defined(CONFIG_KERNEL_DEBUGGING_DWARF_LINE) && "${CONFIG_KERNEL_DEBUGGING_DWARF_LINE}" == "yes"
+${O_BASE}/architectures/${ARCH}/kernel/debugging/kdebug_line.dwo: ${O_BASE}/architectures/${ARCH}/kernel/kernel.elf
+	@echo ${PROMPT_LINE_PREFIX}"${YELLOW} [DWO] ${GREEN}Generating kernel runtime DWARF.debug_line information in ${FNCOLOR}‘${.TARGET:S,^${O_BASE}/,,}’${RST}${PROMPT_LINE_SUFFIX} "
+	${Q}${O_BASE}/host-tools/binutils/elfcopy/elfcopy -j.debug_line ${.ALLSRC} ${.TARGET}
+	${Q}${O_BASE}/host-tools/binutils/elfcopy/elfcopy --set-section-flags .debug_line=alloc,readonly ${.TARGET}
+	${Q}chmod -f 0644 ${.TARGET}
+${O_BASE}/architectures/${ARCH}/kernel/debugging/kdebug_line.bin: ${O_BASE}/architectures/${ARCH}/kernel/debugging/kdebug_line.dwo
+	${Q}${O_BASE}/host-tools/binutils/elfcopy/elfcopy -O binary -j.debug_line ${.ALLSRC} ${.TARGET}
+	${Q}chmod -f 0644 ${.TARGET}
+.else
+${O_BASE}/architectures/${ARCH}/kernel/debugging/kdebug_line.dwo:
+${O_BASE}/architectures/${ARCH}/kernel/debugging/kdebug_line.bin:
+.endif # CONFIG_KERNEL_DEBUGGING_DWARF_LINE
+
+.if defined(CONFIG_KERNEL_DEBUGGING_DWARF_LOC) && "${CONFIG_KERNEL_DEBUGGING_DWARF_LOC}" == "yes"
+${O_BASE}/architectures/${ARCH}/kernel/debugging/kdebug_loc.dwo: ${O_BASE}/architectures/${ARCH}/kernel/kernel.elf
+	@echo ${PROMPT_LINE_PREFIX}"${YELLOW} [DWO] ${GREEN}Generating kernel runtime DWARF.debug_loc information in ${FNCOLOR}‘${.TARGET:S,^${O_BASE}/,,}’${RST}${PROMPT_LINE_SUFFIX} "
+	${Q}${O_BASE}/host-tools/binutils/elfcopy/elfcopy -j.debug_loc ${.ALLSRC} ${.TARGET}
+	${Q}${O_BASE}/host-tools/binutils/elfcopy/elfcopy --set-section-flags .debug_loc=alloc,readonly ${.TARGET}
+	${Q}chmod -f 0644 ${.TARGET}
+${O_BASE}/architectures/${ARCH}/kernel/debugging/kdebug_loc.bin: ${O_BASE}/architectures/${ARCH}/kernel/debugging/kdebug_loc.dwo
+	${Q}${O_BASE}/host-tools/binutils/elfcopy/elfcopy -O binary -j.debug_loc ${.ALLSRC} ${.TARGET}
+	${Q}chmod -f 0644 ${.TARGET}
+.else
+${O_BASE}/architectures/${ARCH}/kernel/debugging/kdebug_loc.dwo:
+${O_BASE}/architectures/${ARCH}/kernel/debugging/kdebug_loc.bin:
+.endif # CONFIG_KERNEL_DEBUGGING_DWARF_LOC
+
+.if defined(CONFIG_KERNEL_DEBUGGING_DWARF_RANGES) && "${CONFIG_KERNEL_DEBUGGING_DWARF_RANGES}" == "yes"
+${O_BASE}/architectures/${ARCH}/kernel/debugging/kdebug_ranges.dwo: ${O_BASE}/architectures/${ARCH}/kernel/kernel.elf
+	@echo ${PROMPT_LINE_PREFIX}"${YELLOW} [DWO] ${GREEN}Generating kernel runtime DWARF.debug_ranges information in ${FNCOLOR}‘${.TARGET:S,^${O_BASE}/,,}’${RST}${PROMPT_LINE_SUFFIX} "
+	${Q}${O_BASE}/host-tools/binutils/elfcopy/elfcopy -j.debug_ranges ${.ALLSRC} ${.TARGET}
+	${Q}${O_BASE}/host-tools/binutils/elfcopy/elfcopy --set-section-flags .debug_ranges=alloc,readonly ${.TARGET}
+	${Q}chmod -f 0644 ${.TARGET}
+${O_BASE}/architectures/${ARCH}/kernel/debugging/kdebug_ranges.bin: ${O_BASE}/architectures/${ARCH}/kernel/debugging/kdebug_ranges.dwo
+	${Q}${O_BASE}/host-tools/binutils/elfcopy/elfcopy -O binary -j.debug_ranges ${.ALLSRC} ${.TARGET}
+	${Q}chmod -f 0644 ${.TARGET}
+.else
+${O_BASE}/architectures/${ARCH}/kernel/debugging/kdebug_ranges.dwo:
+${O_BASE}/architectures/${ARCH}/kernel/debugging/kdebug_ranges.bin:
+.endif # CONFIG_KERNEL_DEBUGGING_DWARF_RANGES
+
+.if defined(CONFIG_KERNEL_DEBUGGING_DWARF_ABBREV) && "${CONFIG_KERNEL_DEBUGGING_DWARF_ABBREV}" == "yes"
+${O_BASE}/architectures/${ARCH}/kernel/debugging/kdebug_abbrev.dwo: ${O_BASE}/architectures/${ARCH}/kernel/kernel.elf
+	@echo ${PROMPT_LINE_PREFIX}"${YELLOW} [DWO] ${GREEN}Generating kernel runtime DWARF.debug_abbrev information in ${FNCOLOR}‘${.TARGET:S,^${O_BASE}/,,}’${RST}${PROMPT_LINE_SUFFIX} "
+	${Q}${O_BASE}/host-tools/binutils/elfcopy/elfcopy -j.debug_abbrev ${.ALLSRC} ${.TARGET}
+	${Q}${O_BASE}/host-tools/binutils/elfcopy/elfcopy --set-section-flags .debug_abbrev=alloc,readonly ${.TARGET}
+	${Q}chmod -f 0644 ${.TARGET}
+${O_BASE}/architectures/${ARCH}/kernel/debugging/kdebug_abbrev.bin: ${O_BASE}/architectures/${ARCH}/kernel/debugging/kdebug_abbrev.dwo
+	${Q}${O_BASE}/host-tools/binutils/elfcopy/elfcopy -O binary -j.debug_abbrev ${.ALLSRC} ${.TARGET}
+	${Q}chmod -f 0644 ${.TARGET}
+.else
+${O_BASE}/architectures/${ARCH}/kernel/debugging/kdebug_abbrev.dwo:
+${O_BASE}/architectures/${ARCH}/kernel/debugging/kdebug_abbrev.bin:
+.endif # CONFIG_KERNEL_DEBUGGING_DWARF_ABBREV
+
+.if defined(CONFIG_KERNEL_DEBUGGING_DWARF_ARANGES) && "${CONFIG_KERNEL_DEBUGGING_DWARF_ARANGES}" == "yes"
+${O_BASE}/architectures/${ARCH}/kernel/debugging/kdebug_aranges.dwo: ${O_BASE}/architectures/${ARCH}/kernel/kernel.elf
+	@echo ${PROMPT_LINE_PREFIX}"${YELLOW} [DWO] ${GREEN}Generating kernel runtime DWARF.debug_aranges information in ${FNCOLOR}‘${.TARGET:S,^${O_BASE}/,,}’${RST}${PROMPT_LINE_SUFFIX} "
+	${Q}${O_BASE}/host-tools/binutils/elfcopy/elfcopy -j.debug_aranges ${.ALLSRC} ${.TARGET}
+	${Q}${O_BASE}/host-tools/binutils/elfcopy/elfcopy --set-section-flags .debug_aranges=alloc,readonly ${.TARGET}
+	${Q}chmod -f 0644 ${.TARGET}
+${O_BASE}/architectures/${ARCH}/kernel/debugging/kdebug_aranges.bin: ${O_BASE}/architectures/${ARCH}/kernel/debugging/kdebug_aranges.dwo
+	${Q}${O_BASE}/host-tools/binutils/elfcopy/elfcopy -O binary -j.debug_aranges ${.ALLSRC} ${.TARGET}
+	${Q}chmod -f 0644 ${.TARGET}
+.else
+${O_BASE}/architectures/${ARCH}/kernel/debugging/kdebug_aranges.dwo:
+${O_BASE}/architectures/${ARCH}/kernel/debugging/kdebug_aranges.bin:
+.endif # CONFIG_KERNEL_DEBUGGING_DWARF_ARANGES
+
+.if defined(CONFIG_KERNEL_DEBUGGING_DWARF_STR) && "${CONFIG_KERNEL_DEBUGGING_DWARF_STR}" == "yes"
+${O_BASE}/architectures/${ARCH}/kernel/debugging/kdebug_str.dwo: ${O_BASE}/architectures/${ARCH}/kernel/kernel.elf
+	@echo ${PROMPT_LINE_PREFIX}"${YELLOW} [DWO] ${GREEN}Generating kernel runtime DWARF.debug_str information in ${FNCOLOR}‘${.TARGET:S,^${O_BASE}/,,}’${RST}${PROMPT_LINE_SUFFIX} "
+	${Q}${O_BASE}/host-tools/binutils/elfcopy/elfcopy -j.debug_str ${.ALLSRC} ${.TARGET}
+	${Q}${O_BASE}/host-tools/binutils/elfcopy/elfcopy --set-section-flags .debug_str=alloc,readonly ${.TARGET}
+	${Q}chmod -f 0644 ${.TARGET}
+${O_BASE}/architectures/${ARCH}/kernel/debugging/kdebug_str.bin: ${O_BASE}/architectures/${ARCH}/kernel/debugging/kdebug_str.dwo
+	${Q}${O_BASE}/host-tools/binutils/elfcopy/elfcopy -O binary -j.debug_str ${.ALLSRC} ${.TARGET}
+	${Q}chmod -f 0644 ${.TARGET}
+.else
+${O_BASE}/architectures/${ARCH}/kernel/debugging/kdebug_str.dwo:
+${O_BASE}/architectures/${ARCH}/kernel/debugging/kdebug_str.bin:
+.endif # CONFIG_KERNEL_DEBUGGING_DWARF_STR
+
+${O_BASE}/architectures/${ARCH}/kernel/debugging/kdbgsections.o: ${O_BASE}/architectures/${ARCH}/kernel/debugging/ .WAIT ${O_BASE}/architectures/${ARCH}/kernel/debugging/kdbgsections.s
+.call mkdir-child-subdirectories-explicit ${.TARGET:H}
+	@echo ${PROMPT_LINE_PREFIX}"${YELLOW}  [AS] ${GREEN}Compiling the ${ARCH} assembly file ${FNCOLOR}‘architectures/${ARCH}/kernel/debugging/kdbgsections.s’${RST}${PROMPT_LINE_SUFFIX} "
+.call assemble-source-file-quiet ${O_BASE}/architectures/${ARCH}/kernel/debugging/kdbgsections.s,${O_BASE}/architectures/${ARCH}/kernel/debugging/kdbgsections.o
+	${PRINT_SUCCESS_PROMPT}
+
+${O_BASE}/architectures/${ARCH}/kernel/debugging/kdbgsections.s: ${O_BASE}/architectures/${ARCH}/kernel/debugging/ .WAIT ${O_BASE}/architectures/${ARCH}/kernel/debugging/kdbgsectsizes.i
+	${Q}echo "# This file was automatically generated by make using ${BASEDIR}/Makefile (do not modify it manually)" > ${.TARGET}
+	${Q}echo '#include "kdbgsectsizes.i"' >> ${.TARGET}
+.if defined(CONFIG_KERNEL_DEBUGGING_DWARF_FRAME) && "${CONFIG_KERNEL_DEBUGGING_DWARF_FRAME}" == "yes"
+	${Q}echo '#ifdef __KERNEL_DWARF_DEBUG_FRAME_SECTION_SIZE' >> ${.TARGET}
+	${Q}echo '.section .kdebug_frame, "a", @progbits' >> ${.TARGET}
+	${Q}echo '	.fill __KERNEL_DWARF_DEBUG_FRAME_SECTION_SIZE, 1, 0xff' >> ${.TARGET}
+	${Q}echo '#endif /* __KERNEL_DWARF_DEBUG_FRAME_SECTION_SIZE */' >> ${.TARGET}
+.endif # CONFIG_KERNEL_DEBUGGING_DWARF_FRAME
+.if defined(CONFIG_KERNEL_DEBUGGING_DWARF_INFO) && "${CONFIG_KERNEL_DEBUGGING_DWARF_INFO}" == "yes"
+	${Q}echo '#ifdef __KERNEL_DWARF_DEBUG_INFO_SECTION_SIZE' >> ${.TARGET}
+	${Q}echo '.section .kdebug_info, "a", @progbits' >> ${.TARGET}
+	${Q}echo '	.fill __KERNEL_DWARF_DEBUG_INFO_SECTION_SIZE, 1, 0xff' >> ${.TARGET}
+	${Q}echo '#endif /* __KERNEL_DWARF_DEBUG_INFO_SECTION_SIZE */' >> ${.TARGET}
+.endif # CONFIG_KERNEL_DEBUGGING_DWARF_INFO
+.if defined(CONFIG_KERNEL_DEBUGGING_DWARF_LINE) && "${CONFIG_KERNEL_DEBUGGING_DWARF_LINE}" == "yes"
+	${Q}echo '#ifdef __KERNEL_DWARF_DEBUG_LINE_SECTION_SIZE' >> ${.TARGET}
+	${Q}echo '.section .kdebug_line, "a", @progbits' >> ${.TARGET}
+	${Q}echo '	.fill __KERNEL_DWARF_DEBUG_LINE_SECTION_SIZE, 1, 0xff' >> ${.TARGET}
+	${Q}echo '#endif /* __KERNEL_DWARF_DEBUG_LINE_SECTION_SIZE */' >> ${.TARGET}
+.endif # CONFIG_KERNEL_DEBUGGING_DWARF_LINE
+.if defined(CONFIG_KERNEL_DEBUGGING_DWARF_LOC) && "${CONFIG_KERNEL_DEBUGGING_DWARF_LOC}" == "yes"
+	${Q}echo '#ifdef __KERNEL_DWARF_DEBUG_LOC_SECTION_SIZE' >> ${.TARGET}
+	${Q}echo '.section .kdebug_loc, "a", @progbits' >> ${.TARGET}
+	${Q}echo '	.fill __KERNEL_DWARF_DEBUG_LOC_SECTION_SIZE, 1, 0xff' >> ${.TARGET}
+	${Q}echo '#endif /* __KERNEL_DWARF_DEBUG_LOC_SECTION_SIZE */' >> ${.TARGET}
+.endif # CONFIG_KERNEL_DEBUGGING_DWARF_LOC
+.if defined(CONFIG_KERNEL_DEBUGGING_DWARF_RANGES) && "${CONFIG_KERNEL_DEBUGGING_DWARF_RANGES}" == "yes"
+	${Q}echo '#ifdef __KERNEL_DWARF_DEBUG_RANGES_SECTION_SIZE' >> ${.TARGET}
+	${Q}echo '.section .kdebug_ranges, "a", @progbits' >> ${.TARGET}
+	${Q}echo '	.fill __KERNEL_DWARF_DEBUG_RANGES_SECTION_SIZE, 1, 0xff' >> ${.TARGET}
+	${Q}echo '#endif /* __KERNEL_DWARF_DEBUG_RANGES_SECTION_SIZE */' >> ${.TARGET}
+.endif # CONFIG_KERNEL_DEBUGGING_DWARF_RANGES
+.if defined(CONFIG_KERNEL_DEBUGGING_DWARF_ABBREV) && "${CONFIG_KERNEL_DEBUGGING_DWARF_ABBREV}" == "yes"
+	${Q}echo '#ifdef __KERNEL_DWARF_DEBUG_ABBREV_SECTION_SIZE' >> ${.TARGET}
+	${Q}echo '.section .kdebug_abbrev, "a", @progbits' >> ${.TARGET}
+	${Q}echo '	.fill __KERNEL_DWARF_DEBUG_ABBREV_SECTION_SIZE, 1, 0xff' >> ${.TARGET}
+	${Q}echo '#endif /* __KERNEL_DWARF_DEBUG_ABBREV_SECTION_SIZE */' >> ${.TARGET}
+.endif # CONFIG_KERNEL_DEBUGGING_DWARF_ABBREV
+.if defined(CONFIG_KERNEL_DEBUGGING_DWARF_ARANGES) && "${CONFIG_KERNEL_DEBUGGING_DWARF_ARANGES}" == "yes"
+	${Q}echo '#ifdef __KERNEL_DWARF_DEBUG_ARANGES_SECTION_SIZE' >> ${.TARGET}
+	${Q}echo '.section .kdebug_aranges, "a", @progbits' >> ${.TARGET}
+	${Q}echo '	.fill __KERNEL_DWARF_DEBUG_ARANGES_SECTION_SIZE, 1, 0xff' >> ${.TARGET}
+	${Q}echo '#endif /* __KERNEL_DWARF_DEBUG_ARANGES_SECTION_SIZE */' >> ${.TARGET}
+.endif # CONFIG_KERNEL_DEBUGGING_DWARF_ARANGES
+.if defined(CONFIG_KERNEL_DEBUGGING_DWARF_STR) && "${CONFIG_KERNEL_DEBUGGING_DWARF_STR}" == "yes"
+	${Q}echo '#ifdef __KERNEL_DWARF_DEBUG_STR_SECTION_SIZE' >> ${.TARGET}
+	${Q}echo '.section .kdebug_str, "a", @progbits' >> ${.TARGET}
+	${Q}echo '	.fill __KERNEL_DWARF_DEBUG_STR_SECTION_SIZE, 1, 0xff' >> ${.TARGET}
+	${Q}echo '#endif /* __KERNEL_DWARF_DEBUG_STR_SECTION_SIZE */' >> ${.TARGET}
+.endif # CONFIG_KERNEL_DEBUGGING_DWARF_STR
+
+${O_BASE}/architectures/${ARCH}/kernel/debugging/kdbgsectsizes.i: ${O_BASE}/architectures/${ARCH}/kernel/debugging/ .WAIT ${O_BASE}/architectures/${ARCH}/kernel/debugging/kernel_debug
+	${Q}${O_BASE}/host-tools/scripts/debugsectsizes.sh ${O_BASE}/host-tools ${O_BASE}/architectures/${ARCH}/kernel/debugging/kernel_debug > ${.TARGET} ${verbose-stderr-redirect}
+
+# $1: Kernel ELF file to patch
+# $2: Section name
+# $3: Sub-section symbol name (e.g. __kernel_dwarf_info_start__, __kernel_dwarf_line_start__)
+.macro patch-kernel-debug-info
+	${Q}{																																				\
+		section_offset=`${O_BASE}/host-tools/binutils/readelf/readelf -WS ${1} | grep ${2} | ${awk} '{ print $$6; }'`;	\
+		section_vma=`${O_BASE}/host-tools/binutils/readelf/readelf -WS ${1} | grep ${2} | ${awk} '{ print $$5; }'`;		\
+		kdbginfo_vma=`${O_BASE}/host-tools/binutils/nm/nm --format bsd ${1} | grep ${3} | ${awk} '{ print $$1; }'`;		\
+		kdbginfo_offset=$$((0x$${kdbginfo_vma} - 0x$${section_vma} + 0x$${section_offset}));								\
+		echo section_offset=$${section_offset} ${verbose-redirect} ${Q:?!="";>/dev/null:};									\
+		echo section_vma=$${section_vma} ${verbose-redirect} ${Q:?!="";>/dev/null:};											\
+		echo kdbginfo_vma=$${kdbginfo_vma} ${Q:?!="";>/dev/null:};																	\
+		echo kdbginfo_offset=$${kdbginfo_offset} ${Q:?!="";>/dev/null:};															\
+		${O_BASE}/host-tools/patchbin/patchbin ${1} $${kdbginfo_offset} ${.ALLSRC};													\
+	} ${verbose-redirect}
+.endmacro
+
+.PHONY: patch_kernel_debug_frame
+.if defined(CONFIG_KERNEL_DEBUGGING_DWARF_FRAME) && "${CONFIG_KERNEL_DEBUGGING_DWARF_FRAME}" == "yes"
+patch_kernel_debug_frame: ${O_BASE}/architectures/${ARCH}/kernel/debugging/kdebug_frame.bin
+	${Q}{																																																					\
+		section_offset=`${O_BASE}/host-tools/binutils/readelf/readelf -WS ${O_BASE}/architectures/${ARCH}/kernel/kernel.elf | grep .callframe | awk '{print $$5}'`;		\
+		if test ! -z "$${section_offset}"; then																																									\
+			${O_BASE}/host-tools/patchbin/patchbin ${O_BASE}/architectures/${ARCH}/kernel/kernel.elf $$section_offset ${.ALLSRC} ${verbose-redirect};									\
+		fi;																																																					\
+	}
+.else
+patch_kernel_debug_frame:
+.endif # CONFIG_KERNEL_DEBUGGING_DWARF_FRAME
+
+.PHONY: patch_kernel_debug_info
+.if defined(CONFIG_KERNEL_DEBUGGING_DWARF_INFO) && "${CONFIG_KERNEL_DEBUGGING_DWARF_INFO}" == "yes"
+patch_kernel_debug_info: ${O_BASE}/architectures/${ARCH}/kernel/debugging/kdebug_info.bin
+.call patch-kernel-debug-info ${O_BASE}/architectures/${ARCH}/kernel/kernel.elf,.kdbginfo,__kernel_dwarf_info_start__
+.else
+patch_kernel_debug_info:
+.endif # CONFIG_KERNEL_DEBUGGING_DWARF_INFO
+
+.PHONY: patch_kernel_debug_line
+.if defined(CONFIG_KERNEL_DEBUGGING_DWARF_LINE) && "${CONFIG_KERNEL_DEBUGGING_DWARF_LINE}" == "yes"
+patch_kernel_debug_line: ${O_BASE}/architectures/${ARCH}/kernel/debugging/kdebug_line.bin
+.call patch-kernel-debug-info ${O_BASE}/architectures/${ARCH}/kernel/kernel.elf,.kdbginfo,__kernel_dwarf_line_start__
+.else
+patch_kernel_debug_line:
+.endif # CONFIG_KERNEL_DEBUGGING_DWARF_LINE
+
+.PHONY: patch_kernel_debug_loc
+.if defined(CONFIG_KERNEL_DEBUGGING_DWARF_LOC) && "${CONFIG_KERNEL_DEBUGGING_DWARF_LOC}" == "yes"
+patch_kernel_debug_loc: ${O_BASE}/architectures/${ARCH}/kernel/debugging/kdebug_loc.bin
+.call patch-kernel-debug-info ${O_BASE}/architectures/${ARCH}/kernel/kernel.elf,.kdbginfo,__kernel_dwarf_loc_start__
+.else
+patch_kernel_debug_loc:
+.endif # CONFIG_KERNEL_DEBUGGING_DWARF_LOC
+
+.PHONY: patch_kernel_debug_ranges
+.if defined(CONFIG_KERNEL_DEBUGGING_DWARF_RANGES) && "${CONFIG_KERNEL_DEBUGGING_DWARF_RANGES}" == "yes"
+patch_kernel_debug_ranges: ${O_BASE}/architectures/${ARCH}/kernel/debugging/kdebug_ranges.bin
+.call patch-kernel-debug-info ${O_BASE}/architectures/${ARCH}/kernel/kernel.elf,.kdbginfo,__kernel_dwarf_ranges_start__
+.else
+patch_kernel_debug_ranges:
+.endif # CONFIG_KERNEL_DEBUGGING_DWARF_RANGES
+
+.PHONY: patch_kernel_debug_abbrev
+.if defined(CONFIG_KERNEL_DEBUGGING_DWARF_ABBREV) && "${CONFIG_KERNEL_DEBUGGING_DWARF_ABBREV}" == "yes"
+patch_kernel_debug_abbrev: ${O_BASE}/architectures/${ARCH}/kernel/debugging/kdebug_abbrev.bin
+.call patch-kernel-debug-info ${O_BASE}/architectures/${ARCH}/kernel/kernel.elf,.kdbginfo,__kernel_dwarf_abbrev_start__
+.else
+patch_kernel_debug_abbrev:
+.endif # CONFIG_KERNEL_DEBUGGING_DWARF_ABBREV
+
+.PHONY: patch_kernel_debug_aranges
+.if defined(CONFIG_KERNEL_DEBUGGING_DWARF_ARANGES) && "${CONFIG_KERNEL_DEBUGGING_DWARF_ARANGES}" == "yes"
+patch_kernel_debug_aranges: ${O_BASE}/architectures/${ARCH}/kernel/debugging/kdebug_aranges.bin
+.call patch-kernel-debug-info ${O_BASE}/architectures/${ARCH}/kernel/kernel.elf,.kdbginfo,__kernel_dwarf_aranges_start__
+.else
+patch_kernel_debug_aranges:
+.endif # CONFIG_KERNEL_DEBUGGING_DWARF_ARANGES
+
+.PHONY: patch_kernel_debug_str
+.if defined(CONFIG_KERNEL_DEBUGGING_DWARF_STR) && "${CONFIG_KERNEL_DEBUGGING_DWARF_STR}" == "yes"
+patch_kernel_debug_str: ${O_BASE}/architectures/${ARCH}/kernel/debugging/kdebug_str.bin
+.call patch-kernel-debug-info ${O_BASE}/architectures/${ARCH}/kernel/kernel.elf,.kdbginfo,__kernel_dwarf_str_start__
+.else
+patch_kernel_debug_str:
+.endif # CONFIG_KERNEL_DEBUGGING_DWARF_STR
+
+.else # !CONFIG_KERNEL_DEBUGGING_DWARF
+
+.PHONY: kernel_debug
+kernel_debug:
+
+.PHONY: dwarf-debug
+dwarf-debug:
+
+.PHONY: ${O_BASE}/architectures/${ARCH}/kernel/debugging/kdbgsectsizes.s
+${O_BASE}/architectures/${ARCH}/kernel/debugging/kdbgsectsizes.s:
+
+.PHONY: ${O_BASE}/architectures/${ARCH}/kernel/debugging/kdbgsectsizes.i
+${O_BASE}/architectures/${ARCH}/kernel/debugging/kdbgsectsizes.i:
+
+.endif # CONFIG_KERNEL_DEBUGGING_DWARF
+
+.PHONY: bootstrap
+bootstrap:																			\
+		${O_BASE}/architectures/${ARCH}/kernel/kernel.elf	.WAIT		\
+		${O_BASE}/architectures/${ARCH}/kernel/kernel.bin
+	${Q}${.MAKE} ${.CMDLINEFLAGS} -C ${BASEDIR}/architectures/${ARCH}/bootstrap
+	${stage-complete-msg}
+
+.PHONY: install
+install installworld: 					\
+		install-kernel-headers	.WAIT	\
+		install-kernel-modules	.WAIT	\
+		install-distribution
+	${stage-complete-msg}
+
+.PHONY: unit-tests
+unit-tests:
+	@${.MAKE} ${.CMDLINEFLAGS} UNIT_TEST=1
+
+CLEANALL_VERBOSE=
+.if "${V}" != "0"
+.if "${V}" != "1"
+CLEANALL_VERBOSE=-print
+.endif # (${V}, 1)
+.endif # (${V}, 0)
+
+.PHONY: print-version
+print-version:
+	@cat VERSION
+
+.PHONY: print-license
+print-license:
+	@cat LICENSE ${PAGER}
+
+.PHONY: print-copyright
+print-copyright:
+	@cat COPYRIGHT
+
+.PHONY: print-description
+print-description:
+	@cat README ${PAGER}
+
+.PHONY: print-maintainers
+print-maintainers:
+	@cat MAINTAINERS ${PAGER}
+
+.PHONY: print-supported-architectures
+print-supported-architectures:
+	@cat ${BASEDIR}/architectures/DESCRIPTION ${PAGER}
+
+.PHONY: print-supported-toolchains
+print-supported-toolchains:
+	@cat ${BASEDIR}/documentation/TOOLCHAINS ${PAGER}
+
+.PHONY: print-supported-checkers
+print-supported-checkers:
+	@cat ${BASEDIR}/documentation/CHECKERS ${PAGER}
+
+.endif # __${.PARSEDIR:tA}/${.PARSEFILE}__ = 1
+### Sof (EOF) ######################################################################################

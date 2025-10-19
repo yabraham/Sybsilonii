@@ -1,0 +1,52 @@
+#! /bin/sh
+
+SCRIPT_NAME="`basename $0`"
+BACKUPSCR_CONFFILE="configurations/scripts/backmeup.conf"
+AUTHORIZATION_KEY="yeDM5C63Y0oAAAAAAAARtoQhRN__f-QtYKD9EIqKG-cgb0H2ShXvFPNbJlI6PjOy"
+
+if test -r ${BACKUPSCR_CONFFILE}; then
+	. ./${BACKUPSCR_CONFFILE}
+else
+	echo "${SCRIPT_NAME}: ERROR: Could not read the required configuration file '$BACKUPSCR_CONFFILE'."
+	exit 10
+fi
+
+BACKUP_VERSION_TAG="v`cat ${BACKUP_VERSION_TAGFILE} | cut -d '(' -f1`"
+BACKUP_VERSION_TAG="`echo ${BACKUP_VERSION_TAG}`"
+BACKUP_SOURCE=/home/yabraham/Backup/Sybsilonii-MSSEC_${BACKUP_VERSION_TAG}.tar.gz
+BACKUP_TARGET=/"`date +%d-%m-%Y-%H_%M`_`basename -s .gz ${BACKUP_SOURCE}`.7z"
+
+if ! test -r ${BACKUP_SOURCE}; then
+	echo "${SCRIPT_NAME}: ERROR: Could not read the backup file '$BACKUP_SOURCE'."
+	exit 10
+fi
+
+NEW_BACKUP_SOURCE="/tmp/`basename -s .gz ${BACKUP_SOURCE}`"
+
+echo "Uploading backup file ${BACKUP_SOURCE} as ${BACKUP_TARGET} to DropBox..."
+
+gunzip -dc ${BACKUP_SOURCE} > ${NEW_BACKUP_SOURCE}
+7z a -sdel ${NEW_BACKUP_SOURCE}.7z ${NEW_BACKUP_SOURCE}
+status_code=$?
+
+if test $status_code -ne 0; then
+	exit $status_code
+fi
+
+NEW_BACKUP_SOURCE=${NEW_BACKUP_SOURCE}.7z
+BACKUP_SOURCE=${NEW_BACKUP_SOURCE}
+
+echo curl -X POST https://content.dropboxapi.com/2/files/upload --header "Authorization: Bearer ${AUTHORIZATION_KEY}" --header "Dropbox-API-Arg: {\"path\": \"${BACKUP_TARGET}\"}" --header "Content-Type: application/octet-stream" --data-binary @${BACKUP_SOURCE}
+
+curl -X POST https://content.dropboxapi.com/2/files/upload --header "Authorization: Bearer ${AUTHORIZATION_KEY}" --header "Dropbox-API-Arg: {\"path\": \"${BACKUP_TARGET}\"}" --header "Content-Type: application/octet-stream" --data-binary @${BACKUP_SOURCE}
+status_code=$?
+
+echo
+
+if test $status_code -eq 0; then
+	echo "Uploaded successfully (status_code=$status_code)."
+else
+	echo "Error occured! (status_code=$status_code)."
+fi
+
+rm ${NEW_BACKUP_SOURCE}

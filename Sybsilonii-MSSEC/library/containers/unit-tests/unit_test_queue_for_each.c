@@ -1,0 +1,123 @@
+#include <unit-test.h>
+#include <assertion.h>
+#include <library/containers/queue.h>
+
+extern long int lrand48(void);
+extern void srand48(long int seedval);
+
+memory_allocator_t unit_test_malloc = { .name = "stdlib-malloc", .allocate = _malloc, .free = _free };
+
+int
+main(int argc, char ** argv)
+{
+	unsigned long hint_range[2] = { 1, 16384 };
+
+	srand48(1333);
+
+	if ( argc > 1 )
+		sscanf(argv[1], "%lu..%lu", &hint_range[0], &hint_range[1]);
+
+	if ( hint_range[0] <= 0 )
+		hint_range[0] = 1;
+
+	if ( hint_range[1] < hint_range[0] )
+		hint_range[1] = hint_range[0];
+
+	fprintf(stdout, "Size range is %lu..%lu.\n", hint_range[0], hint_range[1]);
+
+	unsigned long i, j;
+	unsigned long hint;
+
+	for ( hint = hint_range[0]; hint <= hint_range[1]; ++hint ) {
+
+		fprintf(stdout, "__________________________________________________________________\n");
+		fprintf(stdout, "-> Allocating a new queue (hint=%lu)...\n\n", hint);
+		queue* Queue = queue_allocate("user_queue", &unit_test_malloc, hint, Queue_Resize_Chained);
+
+		if ( Queue == NULL ) {
+			fprintf(stdout, "error: queue: Out of memory\n");
+			return EXIT_FAILURE;
+		}
+
+		assert ( queue_is_empty(Queue) );
+		assert ( queue_remove(Queue) == NULL );
+		assert ( queue_front(Queue) == NULL );
+		assert ( queue_size(Queue) == 0 );
+
+		fprintf(stdout, "The queue has %lu free slot(s).\n", queue_available_slots(Queue));
+		assert ( queue_available_slots(Queue) == hint );
+
+		const unsigned long l = (1 + lrand48() % (hint + 1)) * 5;
+
+		for ( i = 0; i < l; ++i ) {
+
+			unsigned long l1 = lrand48() % (i + 1);
+
+			fprintf(stdout, "Inserting %lu elements into the queue...\n", l1);
+
+			unsigned long *const pn = malloc(l1 * sizeof(long));
+
+			unsigned long n_added = 0;
+
+			for ( j = 0; j < l1; ++j ) {
+
+				pn[j] = lrand48();
+
+				fprintf(stdout, "(%lu) inserting <%lu> into the \"%s\" queue... ", j, pn[j], queue_name(Queue));
+				if ( queue_insert(Queue, &pn[j]) == NULL ) {
+					fprintf(stdout, "Failed!\n");
+					continue;
+				}
+				fprintf(stdout, "OK.\n");
+				fprintf(stdout, "The queue has %lu free slot(s).\n", queue_available_slots(Queue));
+
+				++n_added;
+				assert ( n_added > 0 );
+
+				assert ( queue_front(Queue) == &pn[0] );
+			}
+
+			fprintf(stdout, "The queue is%s empty.\n", queue_is_empty(Queue) ? "" : " not");
+			fprintf(stdout, "The queue has %lu elements.\n", queue_size(Queue));
+			fprintf(stdout, "The queue has %lu free slot(s).\n", queue_available_slots(Queue));
+
+			if ( !queue_is_empty(Queue) ) {
+				fprintf(stdout, "The queue front is %lu.\n", *(unsigned long*)queue_front(Queue));
+				assert ( queue_front(Queue) == &pn[0] );
+			}
+
+			const unsigned long* valp = NULL;
+
+			fprintf(stdout, "Removing elements from the queue...\n");
+
+			fprintf(stdout, "The queue is%s empty.\n", queue_is_empty(Queue) ? "" : " not");
+			if ( !queue_is_empty(Queue) )
+				fprintf(stdout, "The queue front is %lu.\n", *(unsigned long*)queue_front(Queue));
+			fprintf(stdout, "The queue has %lu free slot(s).\n", queue_available_slots(Queue));
+
+			j = 0;
+			for_each_queue_removed_element(Queue, valp) {
+				fprintf(stdout, "removing from the \"%s\" queue...", queue_name(Queue));
+				fprintf(stdout, "<%lu> [%lu]\n", *valp, pn[j]);
+				assert ( valp == &pn[j] );
+				++j;
+			}
+
+			assert ( j == n_added );
+
+			fprintf(stdout, "The queue is%s empty.\n", queue_is_empty(Queue) ? "" : " not");
+
+			assert ( queue_is_empty(Queue) );
+			assert ( queue_front(Queue) == NULL );
+			assert ( queue_remove(Queue) == NULL );
+			assert ( queue_available_slots(Queue) == hint );
+
+			free(pn);
+		}
+
+		fprintf(stdout, "Deleting the queue \"%s\" and releasing resources...\n", queue_name(Queue));
+		queue_delete(Queue);
+	}
+
+	return EXIT_SUCCESS;
+}

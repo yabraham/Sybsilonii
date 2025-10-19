@@ -1,0 +1,135 @@
+define connect
+target remote tcp::1234
+end
+
+define print_pgfl
+set $i=0
+set $j=0
+printf "Block Bitmap: 0x%lx.\n", __sys_mm_physmemzone_normal->pgfl_global_pageblocks.free_bitmap
+while ($i < __sys_mm_physmemzone_normal->nr_pgfl_block_levels)
+printf "Align Bitmap: 0x%lx. \n", __sys_mm_physmemzone_normal->pgfl_global_pageblocks.blk_pagelists[$i].free_bitmap
+set $j=0
+while ($j < __sys_mm_physmemzone_normal->nr_pgfl_alignment_levels)
+printf "Freelist: Blk_Level[%d].Alignment[%d].\n", $i, $j
+set $end=&__sys_mm_physmemzone_normal->pgfl_global_pageblocks.blk_pagelists[$i].align_pagelists[$j].list
+set $pglist=$end->next
+set $pgi=0
+while ($pglist != $end)
+set $pg=((mm_physpage_t*)((char*)$pglist - 0x80))
+set $blklevel = $pglist->blk_level
+set $algnlevel = $pglist->align_level
+set $refcount = $pglist->refcounter.counter.value
+printf "*** Page %d: blklevel=%u, algnlevel=%u, refcount=%u\n",$pgi,$blklevel,$algnlevel,$refcount
+set $pglist=$pglist->next
+set $pgi=$pgi+1
+end
+printf "--- END --------------------------------\n"
+set $j=$j+1
+end
+set $i=$i+1
+end
+end
+
+define print_pgs
+set $i=0
+while ($i < __sys_mm_physmemzone_normal->nr_pages)
+set $pg=&__sys_mm_physmemzone_normal->page_descriptors[$i]
+set $ppn=$pg->physical_address >> 12
+set $pglist=&$pg->freelist
+set $blklevel = $pglist->blk_level
+set $algnlevel = $pglist->align_level
+set $refcount = $pglist->refcounter.counter.value
+if ( $pglist->previous != $pglist || $pglist->next != $pglist )
+	printf "*** Page %d: %p, ppn=%lu, blklevel=%u, algnlevel=%u, refcount=%u,previous=%p,next=%p\n",$i,$pglist,$ppn,$blklevel,$algnlevel,$refcount,$pglist->previous,$pglist->next
+end
+set $i=$i+1
+end
+end
+
+define print_free_pgs
+set $i=0
+while ($i < __sys_mm_physmemzone_normal->nr_pages)
+set $pg=&__sys_mm_physmemzone_normal->page_descriptors[$i]
+set $ppn=$pg->physical_address >> 12
+set $pglist=&$pg->freelist
+set $blklevel = $pglist->blk_level
+set $algnlevel = $pglist->align_level
+set $refcount = $pglist->refcounter.counter.value
+if ($refcount == 0)
+printf "*** Page %d: ppn=%lu, blklevel=%u, algnlevel=%u, refcount=%u\n",$i,$ppn,$blklevel,$algnlevel,$refcount
+end
+set $i=$i+1
+end
+end
+
+define print_used_pgs
+set $i=0
+while ($i < __sys_mm_physmemzone_normal->nr_pages)
+set $pg=&__sys_mm_physmemzone_normal->page_descriptors[$i]
+set $ppn=$pg->physical_address >> 12
+set $pglist=&$pg->freelist
+set $blklevel = $pglist->blk_level
+set $algnlevel = $pglist->align_level
+set $refcount = $pglist->refcounter.counter.value
+if ($refcount > 0)
+printf "*** Page %d: ppn=%lu, blklevel=%u, algnlevel=%u, refcount=%u\n",$i,$ppn,$blklevel,$algnlevel,$refcount
+end
+set $i=$i+1
+end
+end
+
+define check_pgfl
+set $i=0
+while ($i < __sys_mm_physmemzone_normal->nr_pgfl_block_levels)
+set $j=0
+while ($j < __sys_mm_physmemzone_normal->nr_pgfl_alignment_levels)
+set $end=&__sys_mm_physmemzone_normal->pgfl_global_pageblocks.blk_pagelists[$i].align_pagelists[$j].list
+printf "Freelist: Blk_Level[%d].Alignment[%d].\n", $i, $j
+set $pglist=$end->next
+set $pgi=0
+while ($pglist != $end)
+set $blklevel = $pglist->blk_level
+if ($blklevel != $j)
+	printf "*** ERROR: Page %p: blklevel=%u.\n",$pglist,$blklevel
+end
+set $pglist=$pglist->next
+set $pgi=$pgi+1
+end
+set $j=$j+1
+end
+set $i=$i+1
+end
+end
+
+
+
+
+define print_pages_refcount
+set $i=0
+while ($i < __sys_mm_physmemzone_normal->nr_pages)
+p __sys_mm_physmemzone_normal->page_descriptors[$i].freelist.refcounter
+set $i=$i+1
+end
+end
+
+define test
+set $i=0
+set $j=0
+while ($i < __sys_mm_physmemzone_normal->nr_pgfl_block_levels)
+set $j=0
+while ($j < __sys_mm_physmemzone_normal->nr_pgfl_block_levels)
+set $end=&__sys_mm_physmemzone_normal->pgfl_global_pageblocks.blk_pagelists[$i].blk_pagelists[$j].list
+set $pglist=$end->next
+while ($pglist != $end)
+set $pg=((mm_physpage_t*)((char*)$pglist - 0x80))
+if (!($pg->status.is_free && $pg->freelist.refcounter.counter.value == 0 && $pg->freelist.previous.next == &$pg->freelist && $pg->freelist.next.previous == &$pg->freelist))
+	printf "ERROR IN PAGE %p\n",$pg
+end
+set $pglist=$pglist->next
+end
+set $j=$j+1
+end
+set $i=$i+1
+end
+end
+

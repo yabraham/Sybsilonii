@@ -1,0 +1,7 @@
+Memory schedulers are hardware units which introduce memory access scheduling
+in which main memory (e.g. DRAM) access (loads and stores) are scheduled,
+possibly satisfying the memory operations out of order than the memory
+references made by the processor to optimize memory systen performance,
+similar to how the execution unit of modern pipelined processors complete
+instructions execution out of order that ay be different than dictated by the
+program (program order).

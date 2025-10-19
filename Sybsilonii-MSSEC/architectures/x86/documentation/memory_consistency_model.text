@@ -1,0 +1,13 @@
+
+ .-----------------------------------------------------.
+ | Load-Load reordering?                         | No  |
+ | Load-Store reordering?                        | No  |
+ | Store-Store reordering?                       | No  |
+ | Store-Load reordering?                        | Yes |
+ |-----------------------------------------------------|
+ | Atomic instructions and load reordering?      | No  |
+ | Atomic instructions and store reordering?     | No  |
+ |-----------------------------------------------------|
+ | Dependency reordering?                        | No  |
+ .-----------------------------------------------------.
+

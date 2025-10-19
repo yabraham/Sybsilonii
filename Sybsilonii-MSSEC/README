@@ -1,0 +1,75 @@
+
+                --------     ---------                                                                        
+             --   ---   ------  ----  --                                                                     
+            .-  ooOOOooo     oooOOOOoo -.                                                                  
+           --  oOOOOOOOOo.  .oOOOOOOOo. .-                                                                  
+           .  .OOOOOOOOOO. .OOOOOOOOOO.  .                                                                 
+     -------  oOOOOOOOOOOo oOOOOOOOOOOo  -------                                                            
+   -.   oOOo  oOOOOOOOOOOo oOOOOOOOOOOo  ooOOo  .                                                            
+   .  oOOOOOOo oOOOOOOOOOo oOOOOOOOOOo ooOOOOOo  .                                                         
+  .  oOOOOOOOOo ooOOOOOoo   oOOOOOOo  oOOOOOOOOo --                                                      
+  .  OOOOOOOOOOo   ooo         ooo   oOOOOOOOOOo  .                                                       
+  . oOOOOOOOOOOoo     ooOOOOOoo     oOOOOOOOOOOo -.                                                     
+  . oOOOOOOOOOOoo  ooOOOOOOOOOOoo  oOOOOOOOOOOo  .                                                      
+  -- oOOOOOOOOOo oOOOOOOOOOOOOOOOo .OOOOOOOOOo. --                                                      
+   .  .oOOOOOOo oOOOOOOOOOOOOOOOOOo  oOOOOOo   --                                                       
+    --  ooOOoo oOOOOOOOOOOOOOOOOOOOOo oOo    ---                                                        
+      ---    .oOOOOOOOOOOOOOOOOOOOOOo.   .---                                                           
+         .   oOOOOOOOOOOOOOOOOOOOOOOOO   .     _______       __    _____ __ __             __ __    
+         .  oOOOOOOOOOOOOOOOOOOOOOOOOOOo  .   |    ___|__ __|  |__|   __(__)  |_____ _____(__)__)  
+         -  OOOOOOOOOOOOOOOOOOOOOOOOOOOo  .   |___    |  |  |  _  |__   |  |  |  _  |     |  |  | 
+         .  oOOOOOOOOOOOOOOOOOOOOOOOOOOo  .   |_______|___  |_____|_____|__|__|_____|__|__|__|__| 
+         -- -ooOOOOOOOOOOOOOOOOOOOOOOOo- --           (_____|
+          ---  -oooooOOOOOOOOOOOOOooo- ---                                                               
+             ---------------------------                                                                  
+
+   Management Software System for Embedded Computers (MSSEC)
+ ______________________________________________________________________________
+
+  This is the Sybsilonii codebase, an operating system for embedded platforms.
+  Sybsilonii is written and copyrighted by Yaniv Abraham but otherwise is free
+  to copy, modify, and install anywhere as long as the the set of conditions
+  stated in the LICENSE file in the same directory are adhered to.
+
+  Please read documentation/TheSybsiloniiEmbeddedOperatingSystem.pdf for
+  the design and implementation document of the Sybsilonii operating system.
+	
+  Code is licensed under a customized New BSD License (see LICENSE file).
+
+You are welcome to contribute in any form or mean. If you are either a system
+programmer, kernel developer or otherwise an enthusiastic programmer you can
+download the codebase and upload your changes after they were reviewed by a
+maintainer. My advices to you in this case are basically:
+
+   o OS development is, in many ways, an artistic creation. It can be a form of
+     an expression. It should also be fun.
+
+   o Understand your code and test it properly: Do not leave the proof of your
+     code's correctness as an exercise to the reader. You are highly encouraged
+     to write unit tests as appropriate.
+
+   o As Donald Knuth put it: premature optimization is the root of all evil,
+     Start off with simple algorithms and progressively work toward a more
+     efficient one.
+
+   o Comment your code adequately but do not overcomment: Do not include
+     gratuitous or otherwise "cosmetic" details when those can be easily
+     grasped by from the code itself.
+     Also, ensure comments stay relevent as the code changes.
+
+   o Do not write in assembly if it is just for optimization purposes.
+     Write efficient code and optimize in stages.
+
+   o Use compile-time (aka static) and run-time assertions as much as you
+     need to feel comfortable with the correctness of your code.
+
+For starters, please issue `make help' for instructions on how to build and the
+available build options.
+
+"I MUST Create a System, or be enslav'd by another Man's;
+I will not Reason and Compare; my business is to Create."
+(Jerusalem: The Emanation of the Giant Albion by William Blake, f. 10, ll. 20-1)
+
+Yaniv Abraham-Rabinovitch <yaniv.abraham@yahoo.com>
+March 2016
+

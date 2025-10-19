@@ -1,0 +1,39 @@
+
+/***************************************************************************************************
+ **                                                                                               **
+ **             _.: Sybsilonii- Management Software System for Embedded Computers :._             **
+ **  ___________________________________________________________________________________________  **
+ **                                                                                               **
+ **  Filename:    kernel.ldsi                                                                     **
+ **  Description: Linker script for linking the final (relocated) x86 kernel image.               **
+ **  ___________________________________________________________________________________________  **
+ **                                                                                               **
+ **  This file was typeset in ASCII (ANSI3.4-1968) character set with tabstop set to 3.           **
+ **  Please refer to the LICENSE file in the top-level directory for license information.         **
+ **                                                                                               **
+ ***************************************************************************************************/
+
+#include <system/configuration.h>
+#include <architecture/boot/bootaddrs.h>
+
+#ifndef OUTPUT_DIR
+#	error ERROR: Output directiory (OUTPUT_DIR) is not defined.
+#endif
+
+#ifndef OUTPUT_BASEDIR
+#	error ERROR: Base output directiory (OUTPUT_BASEDIR) is not defined.
+#endif
+
+#ifdef __x86_64__
+OUTPUT_FORMAT("elf64-x86-64", "elf64-x86-64", "elf64-x86-64")	/* endianness: default, big, little */
+OUTPUT_ARCH(i386:x86-64)
+ENTRY(__Start_kernel_64bit_long_mode)
+#elif defined(__x86_32__) || defined(__i386__)
+OUTPUT_FORMAT("elf32-i386", "elf32-i386", "elf32-i386")	/* endianness: default, big, little */
+OUTPUT_ARCH(i386)
+ENTRY(__Start_kernel_32bit_protected_mode)
+#else
+#	error ERROR: Could not determine the target x86 architecture (either "__x86_64__" for x86-64 or "__x86_32__"/"__i386__" for x86/ia32)
+#endif
+
+/* ### Sof (EOF) ################################################################################# */

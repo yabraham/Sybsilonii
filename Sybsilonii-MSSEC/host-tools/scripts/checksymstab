@@ -1,0 +1,170 @@
+#! /bin/sh
+
+########################################################################################################
+## checksymstab - Validate that the patched symbols table of a kernel image match the original        ##
+##                symbols table of the kernel ELF image.                                              ##
+## Written by Abraham Yaniv <yaniv_abraham@yahoo.com>                                                 ##
+########################################################################################################
+
+SCRIPT_NAME="`basename $0`"
+BASEDIR="`dirname $0`/.."
+
+if test $# -lt 5
+then
+			echo "Usage: ${SCRIPT_NAME} <host-tools-path> <kernel.elf> <ksymstab>=<ksymbols.bin> <kstrstab>=<kstrings.bin> <ksymsdir>=<ksymsdir.bin>"
+			exit 1
+fi
+
+host_tools_path=$1
+
+kernel=$2
+
+ksymstab="`echo $3 | cut -d= -f1`"
+ksymbols_binfile="`echo $3 | cut -d= -f2`"
+echo ksymstab: section: $ksymstab, binary file: $ksymbols_binfile
+
+kstrstab="`echo $4 | cut -d= -f1`"
+kstrings_binfile="`echo $4 | cut -d= -f2`"
+echo kstrstab: section: $kstrstab, binary file: $kstrings_binfile
+
+ksymsdir="`echo $5 | cut -d= -f1`"
+ksymsdir_binfile="`echo $5 | cut -d= -f2`"
+echo ksymsdir: section: $ksymsdir, binary file: $ksymsdir_binfile
+
+if test "$objcopy" = ""; then
+echo error: the 'objcopy' utility path is not set.
+exit 1
+fi
+
+if test "$readelf" = ""; then
+echo error: the 'readelf' utility path is not set.
+exit 1
+fi
+
+cmp=cmp
+touch=touch
+grep=grep
+awk=awk
+stat=stat
+printf=printf
+
+echo "checksymstab - Verifying validity of kernel symbols table ($ksymstab and $kstrstab) in file \`$kernel'..."
+
+if ! $objcopy --version > /dev/null 2>&1
+then
+	echo "$0: ERROR: Could not execute the given 'objcopy' utility $objcopy."
+	exit 100
+fi
+
+extract_symstab_filename=${O}/_tmp_ksymtab.bin
+extract_strstab_filename=${O}/_tmp_kstrtab.bin
+extract_symsdir_filename=${O}/_tmp_ksymsdir.bin
+
+if ! $touch $extract_symstab_filename > /dev/null
+then
+	echo "$0: ERROR: Could not create the file $extract_symstab_filename.
+	exit 100
+fi
+
+if ! $touch $extract_strstab_filename > /dev/null
+then
+	echo "$0: ERROR: Could not create the file $extract_strstab_filename.
+	exit 100
+fi
+
+echo $readelf -WS $kernel \| $grep $ksymstab \| $awk '{ print "0x" $5; }'
+kern_ksymstab_offset=`$readelf -WS $kernel | $grep $ksymstab | $awk '{ print "0x" $5; }'`
+echo $readelf -WS $kernel \| $grep $ksymstab \| $awk '{ print "0x" $6; }'
+kern_ksymstab_size=`$readelf -WS $kernel | $grep $ksymstab | $awk '{ print "0x" $6; }'`
+kern_ksymstab_size=`$printf "%d" $kern_ksymstab_size`
+
+echo ksymstab: offset: $kern_ksymstab_offset, size: $kern_ksymstab_size bytes
+
+echo $readelf -WS $kernel \| $grep $kstrstab \| $awk '{ print "0x" $5; }'
+kern_kstrstab_offset=`$readelf -WS $kernel | $grep $kstrstab | $awk '{ print "0x" $5; }'`
+echo $readelf -WS $kernel \| $grep $kstrstab \| $awk '{ print "0x" $6; }'
+kern_kstrstab_size=`$readelf -WS $kernel | $grep $kstrstab | $awk '{ print "0x" $6; }'`
+kern_kstrstab_size=`$printf "%d" $kern_kstrstab_size`
+
+echo kstrstab: offset: $kern_kstrstab_offset, size: $kern_kstrstab_size bytes
+
+echo $readelf -WS $kernel \| $grep $ksymsdir \| $awk '{ print "0x" $5; }'
+kern_ksymsdir_offset=`$readelf -WS $kernel | $grep $ksymsdir | $awk '{ print "0x" $5; }'`
+echo $readelf -WS $kernel \| $grep $ksymsdir \| $awk '{ print "0x" $6; }'
+kern_ksymsdir_size=`$readelf -WS $kernel | $grep $ksymsdir | $awk '{ print "0x" $6; }'`
+kern_ksymsdir_size=`$printf "%d" $kern_ksymsdir_size`
+
+echo ksymsdir: offset: $kern_ksymsdir_offset, size: $kern_ksymsdir_size bytes
+
+bin_ksymstab_size=`$stat $ksymbols_binfile | $grep -i size: | $awk '{ print $2; }'`
+bin_kstrstab_size=`$stat $kstrings_binfile | $grep -i size: | $awk '{ print $2; }'`
+bin_ksymsdir_size=`$stat $ksymsdir_binfile | $grep -i size: | $awk '{ print $2; }'`
+
+echo bin_ksymstab_size: $bin_ksymstab_size bytes
+echo bin_kstrstab_size: $bin_kstrstab_size bytes
+echo bin_ksymsdir_size: $bin_ksymsdir_size bytes
+
+result=0
+
+if test $kern_ksymstab_size -lt $bin_ksymstab_size
+then
+	echo ERROR: Kernel symbols section is smaller than the symbols table in $ksymbols_binfile.
+	result=1
+fi
+
+if test $kern_kstrstab_size -lt $bin_kstrstab_size
+then
+	echo ERROR: Kernel strings section is smaller than the strings table in $kstrings_binfile.
+	result=1
+fi
+
+if test $kern_ksymsdir_size -lt $bin_ksymsdir_size
+then
+	echo ERROR: Kernel symbols directory section is smaller than the symbols directory in $ksymsdir.
+	result=1
+fi
+
+test $result -eq 0 || exit $result
+
+echo "$objcopy --dump-section .ksymstab=$extract_symstab_filename $kernel"
+$objcopy --dump-section .ksymstab=$extract_symstab_filename $kernel || exit $?
+
+echo "$objcopy --dump-section .kstrstab=$extract_strstab_filename $kernel"
+$objcopy --dump-section .kstrstab=$extract_strstab_filename $kernel || exit $?
+
+echo "$objcopy --dump-section .ksymsdir=$extract_symsdir_filename $kernel"
+$objcopy --dump-section .ksymsdir=$extract_symsdir_filename $kernel || exit $?
+
+result=0
+
+if $cmp $extract_symstab_filename $ksymbols_binfile
+then
+	echo "The kernel section \`$ksymstab\' matches $ksymbols_binfile."
+else
+	result=1
+fi
+
+if $cmp $extract_strstab_filename $kstrings_binfile
+then
+	echo "The kernel section \`$kstrstab\' matches $kstrings_binfile."
+else
+	result=1
+fi
+
+if $cmp $extract_symsdir_filename $ksymsdir_binfile
+then
+	echo "The kernel section \`$ksymsdir matches $ksymsdir_binfile."
+else
+	result=1
+fi
+
+if test $result -eq 0
+then
+	echo "checksymstab: Symbols table in $kernel is valid."
+else
+	echo "checksymstab: Symbols table in $kernel is INVALID. OS might be unstable and functionality limited."
+fi
+
+rm -f $extract_symstab_filename $extract_strstab_filename
+
+exit $result

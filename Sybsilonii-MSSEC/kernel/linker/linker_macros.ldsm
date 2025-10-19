@@ -1,0 +1,79 @@
+
+/***************************************************************************************************
+ **                                                                                               **
+ **             _.: Sybsilonii- Management Software System for Embedded Computers :._             **
+ ** _____________________________________________________________________________________________ **
+ **                                                                                               **
+ **  Filename:    linker_macros.ldsm                                                              **
+ **  Description: Preprocessor macros used by linker scripts.                                     **
+ ** _____________________________________________________________________________________________ **
+ **                                                                                               **
+ **  This file was typeset in ASCII (ANSI3.4-1968) character set with tabstop set to 3.           **
+ **  Please refer to the LICENSE file in the top-level directory for license information.         **
+ **                                                                                               **
+ ***************************************************************************************************/
+
+/*-
+ * Copyright © 2015-2026 Yaniv Abraham-Rabinovitch <yaniv.abraham@yahoo.com>
+ * All rights reserved.
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions
+ * are met:
+ *
+ *  1. Redistributions of source code must retain the above copyright
+ *     notice, this list of conditions and the following disclaimer.
+ *  2. Redistributions in binary form must reproduce the above copyright
+ *     notice, this list of conditions and the following disclaimer in the
+ *     documentation and/or other materials provided with the distribution.
+ *
+ * THIS SOFTWARE IS PROVIDED BY YANIV ABRAHAM AND CONTRIBUTORS “AS IS” AND
+ * ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+ * IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+ * ARE DISCLAIMED.  IN NO EVENT SHALL YANIV ABRAHAM OR CONTRIBUTORS BE LIABLE
+ * FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+ * DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+ * SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+ * CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+ * OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+ * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ */
+
+/* ____________________________________________________________________________________________________ */
+#if !defined( __SYBSILONII_SCRIPTS_LINKER_SCRIPTS_LDSM__ )
+#define __SYBSILONII_SCRIPTS_LINKER_SCRIPTS_LDSM__ __FILE__
+
+#if !defined(__KERNEL__) && !defined(STANDALONE)
+#  error This is a Sybsilonii kernel module and should NOT be compiled as user space program!
+#endif
+
+/* ---------------------------------------------------------------------------------------------------- */
+
+/* ___________________________________________________________________________________________________________ */
+/*************************************************************************************************************
+ * Macro Name  : __linker_DEFINE_SUBDIRECTORY_AS_LINKER_SECTIONS
+ * -----------------------------------------------------------------------------------------------------------
+ * Description : Define a subdirectory in the codebase as a section for the linker in the output ELF file.
+ * -----------------------------------------------------------------------------------------------------------
+ * Parameters    : @_section_name - The name of the section in the output ELF file.
+ *                 @_subdirectory - The subdirectory in the codebase tree.
+ *                 @_object_file  - The object file or archive.
+ *************************************************************************************************************/
+
+#define __linker_DEFINE_SUBDIRECTORY_AS_LINKER_SECTIONS(_section_name,_subdirectory,_object_file)		\
+	_section_name.text	: { OUTPUT_DIR/_subdirectory/_object_file(.text);										\
+									 OUTPUT_DIR/_subdirectory/_object_file(.rodata .rodata.*);	}					\
+	_section_name.data	: { OUTPUT_DIR/_subdirectory/_object_file(.data .data.*); 		}					\
+	_section_name.bss		: { OUTPUT_DIR/_subdirectory/_object_file(.bss .bss.*); 			}
+
+#define __linker_DEFINE_CURRENT_SUBDIRECTORY_AS_LINKER_SECTIONS(_section_name,_object_file)			\
+	__linker_DEFINE_SUBDIRECTORY_AS_LINKER_SECTIONS(_section_name, ., _object_file)
+
+#define __linker_DEFINE_LINKER_SECTIONS(_section_name,_object_file,_text_sections_list,_rodata_sections_list,_data_sections_list,_bss_sections_list)		\
+	_section_name.text	: { _object_file(_text_sections_list);																															\
+									 _object_file(_rodata_sections_list);	}																													\
+	_section_name.data	: { _object_file(_data_sections_list);		}																													\
+	_section_name.bss		: { _object_file(_bss_sections_list);		}
+
+/* ___________________________________________________________________________________________________ */
+#endif /* __SYBSILONII_SCRIPTS_LINKER_SCRIPTS_LDSM__ */

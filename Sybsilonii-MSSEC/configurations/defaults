@@ -1,0 +1,277 @@
+ ###################################################################################################
+ ##                                                                                               ##
+ ##             _.: Sybsilonii- Management Software System for Embedded Computers :._             ##
+ ##  ___________________________________________________________________________________________  ##
+ ##                                                                                               ##
+ ##  This file was typeset in ASCII (ANSI3.4-1968) character set.                                 ##
+ ##  Please refer to the LICENSE file in the top-level directory for license information.         ##
+ ##                                                                                               ##
+ ###################################################################################################
+
+
+
+   		  
+
+
+	section general
+
+		   enable STACK_PROTECTOR
+		   disable STACK_SMASH                            
+		   enable		STACK_FRAME_POINTER		
+
+
+section kernel "Kernel options and tuning parameters"
+enable SYMBOLS
+enable MODULES
+enable SYMBOLS_LOCALS
+enable DEBUGGING
+enable DEBUGGING_STACKTRACE
+enable DEBUGGING_ASSERTION_STACKTRACE
+enable DEBUGGING_EH_FRAME
+enable DEBUGGING_DWARF
+enable DEBUGGING_DWARF_FRAME
+enable DEBUGGING_DWARF_LINE
+
+
+disable MMOOTH
+
+section containers
+enable COLLECT_STATISTICS
+enable UNIT_TEST
+
+section System "Physical Page Allocator Parameters"
+option NR_INITIAL_PAGEBLOCK_LEVELS	4
+option NR_PAGEBLOCK_LEVELS	10
+
+
+section general "General System Parameters"
+
+enable FUNCTION_TRACES
+enable DEBUG_MESSAGES
+enable DYNAMIC_DEBUG_MESSAGES 
+enable FUNCTION_PREPOST_CONDITIONS
+enable CONFIG_SYSTEM_MULTIPROCESSOR
+option CONFIG_SYSTEM_NR_CPUS 32
+option CONFIG_SYSTEM_NR_IOAPICS 1
+
+
+
+section general "Image Configuration"
+option LABEL "Sybsiloniix"		# The label
+
+section mm "Memory Management"
+enable PHYSMEMZONE_COLLECT_STATISTICS
+enable MEMPOOL_COLLECT_STATISTICS
+
+section subsystem "Process Scheduler"
+
+enable PROCESSOR_SCHED_DWRR # DWRR process scheduler
+
+enable		FDT
+enable 	SCHED_ULE		#ULE scheduler
+enable 	PREEMPTION		#Enable kernel thread preemption
+enable 	INET			#InterNETworking
+enable 	INET6			#IPv6 communications protocols
+enable 	IPSEC			# IP (v4/v6) security
+enable 	SCTP			#Stream Control Transmission Protocol
+enable 	FFS			#Berkeley Fast Filesystem
+enable 	SOFTUPDATES		#Enable FFS soft updates support
+enable 	UFS_ACL			#Support for access control lists
+enable 	UFS_DIRHASH		#Improve performance on big directories
+enable 	UFS_GJOURNAL		#Enable gjournal-based UFS journaling
+enable 	QUOTA			#Enable disk quotas for UFS
+enable 	MD_ROOT			#MD is a potential root device
+enable 	NFSCL			#Network Filesystem Client
+enable 	NFSD			#Network Filesystem Server
+enable 	NFSLOCKD		#Network Lock Manager
+enable 	NFS_ROOT		#NFS usable as root device
+enable 	MSDOSFS			#MSDOS Filesystem
+enable 	CD9660			#ISO 9660 Filesystem
+enable 	PROCFS			#Process filesystem (requires PSEUDOFS)
+enable 	PSEUDOFS		#Pseudo-filesystem framework
+enable 	GEOM_PART_APM		#Apple Partition Maps.
+enable 	GEOM_PART_GPT		#GUID Partition Tables.
+enable 	GEOM_LABEL		#Provides labelization
+enable 	COMPAT_FREEBSD4		#Keep this for a while
+enable 	COMPAT_FREEBSD5		#Compatible with FreeBSD5
+enable 	COMPAT_FREEBSD6		#Compatible with FreeBSD6
+enable 	COMPAT_FREEBSD7		#Compatible with FreeBSD7
+enable 	COMPAT_FREEBSD9		# Compatible with FreeBSD9
+enable 	COMPAT_FREEBSD10	# Compatible with FreeBSD10
+option SCSI_DELAY 5000		#Delay (in ms) before probing SCSI 
+enable 	KTRACE			#ktrace(1) syscall trace support
+enable 	STACK			#stack(9) support
+enable 	SYSVSHM			#SYSV-style shared memory
+enable 	SYSVMSG			#SYSV-style message queues
+enable 	SYSVSEM			#SYSV-style semaphores
+enable 	HWPMC_HOOKS		# Necessary kernel hooks for hwpmc(4)
+enable 	AUDIT			# Security event auditing
+enable 	CAPABILITY_MODE		# Capsicum capability mode
+enable 	CAPABILITIES		# Capsicum capabilities
+enable 	MAC			# TrustedBSD MAC Framework
+enable 	KDTRACE_HOOKS		# Kernel DTrace hooks
+enable 	DDB_CTF			# Kernel ELF linker loads CTF data
+enable 	INCLUDE_CONFIG_FILE     # Include this file in kernel
+enable 	RACCT			# Resource accounting framework
+enable 	RACCT_DEFAULT_TO_DISABLED # Set kern.racct.enable=0 by default
+enable 	RCTL			# Resource limits
+
+# Debugging support.  Always need this:
+option 	KDB			# Enable kernel debugger support.
+option 	KDB_TRACE		# Print a stack trace for a panic.
+# For full debugger support use (turn off in stable branch):
+option 	DDB			#Support DDB
+#option 	DEADLKRES		#Enable the deadlock resolver
+option 	INVARIANTS		#Enable calls of extra sanity checking
+option 	INVARIANT_SUPPORT	#Extra sanity checks of internal structures, required by INVARIANTS
+option 	WITNESS			#Enable checks to detect deadlocks and cycles
+option 	WITNESS_SKIPSPIN	#Don't run witness on spinlocks for speed
+option 	MALLOC_DEBUG_MAXZONES 8	# Separate malloc(9) zones
+
+# Make an SMP-capable kernel by default
+option 	SMP			# Symmetric MultiProcessor Kernel
+
+section device "Device drivers (/device-drivers/)"
+
+# CPU frequency control
+enable		cpufreq
+
+# Standard busses
+enable		pci
+enable		agp
+
+# ATA controllers
+enable		ahci		# AHCI-compatible SATA controllers
+enable		ata		# Legacy ATA/SATA controllers
+enable		mvs		# Marvell 88SX50XX/88SX60XX/88SX70XX/SoC SATA
+enable		siis		# SiliconImage SiI3124/SiI3132/SiI3531 SATA
+
+enable I2C
+enable ethdriver
+
+disable USB1_1_HOST_DRIVER
+module realtek_ETH_driver		# enable Realtek driver as a linkable module
+
+
+# SCSI Controllers
+enable		ahc		# AHA2940 and onboard AIC7xxx devices
+option 	AHC_ALLOW_MEMIO	# Attempt to use memory mapped I/O
+option 	AHC_REG_PRETTY_PRINT	# Print register bitfields in debug
+					# output.  Adds ~128k to driver.
+enable		isp		# Qlogic family
+enable		ispfw		# Firmware module for Qlogic host adapters
+enable		mpt		# LSI-Logic MPT-Fusion
+enable		mps		# LSI-Logic MPT-Fusion 2
+enable		sym		# NCR/Symbios/LSI Logic 53C8XX/53C1010/53C1510D
+
+# ATA/SCSI peripherals
+enable		scbus		# SCSI bus (required for ATA/SCSI)
+enable		da		# Direct Access (disks)
+enable		sa		# Sequential Access (tape etc)
+enable		cd		# CD
+enable		pass		# Passthrough device (direct ATA/SCSI access)
+
+# vt is the default console driver, resembling an SCO console
+enable		vt		# Generic console driver (pulls in OF FB)
+enable		kbdmux
+
+# Serial (COM) ports
+enable		scc
+enable		uart
+enable		uart_z8530
+
+# FireWire support
+enable		firewire	# FireWire bus code
+enable		sbp		# SCSI over FireWire (Requires scbus and da)
+enable		fwe		# Ethernet over FireWire (non-standard!)
+
+# PCI Ethernet NICs that use the common MII bus controller code.
+enable		miibus		# MII bus support
+enable		bge		# Broadcom BCM570xx Gigabit Ethernet
+enable		bm		# Apple BMAC Ethernet
+enable		gem		# Sun GEM/Sun ERI/Apple GMAC
+enable		dc		# DEC/Intel 21143 and various workalikes
+enable		fxp		# Intel EtherExpress PRO/100B (82557, 82558)
+
+# Pseudo devices.
+enable		loop		# Network loopback
+enable		random		# Entropy device
+enable		ether		# Ethernet support
+enable		vlan		# 802.1Q VLAN support
+enable		tun		# Packet tunnel.
+enable		md		# Memory "disks"
+enable		ofwd		# Open Firmware disks
+enable		gif		# IPv6 and IPv4 tunneling
+enable		firmware	# firmware assist module
+
+# The `bpf' device enables the Berkeley Packet Filter.
+# Be aware of the administrative consequences of enabling this!
+# Note that 'bpf' is required for DHCP.
+enable		bpf		#Berkeley packet filter
+
+# USB support
+option 	USB_DEBUG	# enable debug msgs
+enable		uhci		# UHCI PCI->USB interface
+enable		ohci		# OHCI PCI->USB interface
+enable		ehci		# EHCI PCI->USB interface
+enable		usb		# USB Bus (required)
+enable		uhid		# "Human Interface Devices"
+enable		ukbd		# Keyboard
+enable		ulpt		# Printer
+enable		umass		# Disks/Mass storage - Requires scbus and da0
+enable		ums		# Mouse
+enable		atp		# Apple USB touchpad
+enable		urio		# Diamond Rio 500 MP3 player
+# USB Ethernet
+enable		aue		# ADMtek USB Ethernet
+enable		axe		# ASIX Electronics USB Ethernet
+enable		cdce		# Generic USB over Ethernet
+enable		cue		# CATC USB Ethernet
+enable		kue		# Kawasaki LSI USB Ethernet
+
+# Wireless NIC cards
+option 	IEEE80211_SUPPORT_MESH mesh=1
+option 	AH_SUPPORT_AR5416 ah=1
+
+# Misc
+enable		iicbus		# I2C bus code
+enable		kiic		# Keywest I2C
+enable		ad7417		# PowerMac7,2 temperature sensor
+enable		adt746x		# PowerBook5,8 temperature sensor
+enable		ds1631		# PowerMac11,2 temperature sensor
+enable		ds1775		# PowerMac7,2 temperature sensor
+enable		fcu		# Apple Fan Control Unit
+enable		max6690		# PowerMac7,2 temperature sensor
+enable		powermac_nvram	# Open Firmware configuration NVRAM
+enable		smu		# Apple System Management Unit
+enable		adm1030		# Apple G4 MDD fan controller
+enable		atibl		# ATI-based backlight driver for PowerBooks/iBooks
+enable		nvbl		# nVidia-based backlight driver for PowerBooks/iBooks
+
+
+section thread_scheduler "Thread Scheduler Parameters"
+option NR_PRIORITIES	3
+
+section device
+
+# ADB support
+enable		adb
+enable		cuda
+enable		pmu
+
+# Sound support
+enable		sound		# Generic sound driver (required)
+enable		snd_ai2s	# Apple I2S audio
+enable		snd_davbus	# Apple DAVBUS audio
+enable		snd_uaudio	# USB Audio
+
+# The crypto framework is required by IPSEC
+enable		crypto			# Required by IPSEC
+
+
+# Platform support
+option 	POWERMAC		#NewWorld Apple PowerMacs
+option 	PSIM			#GDB PSIM ppc simulator
+option 	MAMBO			#IBM Mambo Full System Simulator
+option 	PSERIES			#PAPR-compliant systems
+

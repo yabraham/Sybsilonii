@@ -1,0 +1,231 @@
+
+ ###################################################################################################
+ ##                                                                                               ##
+ ##             _.: Sybsilonii- Management Software System for Embedded Computers :._             ##
+ ##  ___________________________________________________________________________________________  ##
+ ##                                                                                               ##
+ ##  This file was typeset in ASCII (ANSI3.4-1968) character set.                                 ##
+ ##  Please refer to the LICENSE file in the top-level directory for license information.         ##
+ ##                                                                                               ##
+ ###################################################################################################
+ ##                                                                                               ##
+ ##  ▄▄▄▄▄▄▄ ▄▄   ▄▄ ▄▄▄▄▄▄▄ ▄▄▄▄▄▄▄ ▄▄▄ ▄▄▄     ▄▄▄▄▄▄▄ ▄▄    ▄ ▄▄▄ ▄▄▄     ▄▄▄ ▄▄▄ ▄▄▄▄▄▄▄ ▄▄▄▄▄▄▄ ▄▄▄▄▄▄▄ ▄▄▄▄▄▄▄
+ ##  █       █  █ █  █  ▄    █       █   █   █   █       █  █  █ █   █   █   █  █ █  █       █       █       █       █
+ ##  █  ▄▄▄▄▄█  █▄█  █ █▄█   █  ▄▄▄▄▄█   █   █   █   ▄   █   █▄█ █   █   █   █   █   █  ▄▄▄▄▄█  ▄▄▄▄▄█    ▄▄▄█       █
+ ##  █ █▄▄▄▄▄█       █       █ █▄▄▄▄▄█   █   █   █  █ █  █       █   █   █ - █       █ █▄▄▄▄▄█ █▄▄▄▄▄█   █▄▄▄█     ▄▄█
+ ##  █▄▄▄▄▄  █▄     ▄█  ▄   ██▄▄▄▄▄  █   █   █▄▄▄█  █▄█  █  ▄    █   █   █ - █   ▄   █▄▄▄▄▄  █▄▄▄▄▄  █    ▄▄▄█    █
+ ##   ▄▄▄▄▄█ █ █   █ █ █▄█   █▄▄▄▄▄█ █   █       █       █ █ █   █   █   █   █  █ █  ▄▄▄▄▄█  █▄▄▄▄▄█ █   █▄▄▄█    █▄▄
+ ##  █▄▄▄▄▄▄▄█ █▄▄▄█ █▄▄▄▄▄▄▄█▄▄▄▄▄▄▄█▄▄▄█▄▄▄▄▄▄▄█▄▄▄▄▄▄▄█▄█  █▄▄█▄▄▄█▄▄▄█   █▄▄█ █▄▄█▄▄▄▄▄▄▄█▄▄▄▄▄▄▄█▄▄▄▄▄▄▄█▄▄▄▄▄▄▄█
+ ##                                                                                               ##
+ ###################################################################################################
+
+.include "subr_.mk"
+
+.MAKEFLAGS: -r
+#.SUFFIXES: .o
+
+FirstName=Yaniv
+LastName=Abraham-Rabinovitch
+
+FULL_NAME=${FirstName}
+
+PRINT_FULLNAME=y
+
+machine=${:!uname -m!}
+util=${bin/sed:P}
+
+list=entry0 entry1 entry2 entry3
+item1=${list:[1]}
+
+words=Jingo Yaniv Rut Zebra avner dalit
+nums=9 5 100 1020 500 450 3000 10 2000 12
+
+cmd=/usr/bin/sed
+file=/home/dir/port/file.txt
+cond=${name!echo hellf!:?error:OKAY}
+basename=${cmd:T}
+dirname=${cmd:H}
+file_basename=${file:T}
+file_dirname=${file:H}
+file_ext=${file:R}
+file_all=${file:T:R}
+
+file.txt_CDEFS="-c out.s -DFLAG=1"
+var=${${file:T}_CDEFS}
+
+O=~/Workspace/O/
+path=${O:/=}
+
+sed=sed
+cmdline=/usr/bin/run.exe "file1 file2 file3"
+
+CALL_OTHERS_MACROS=no
+MIS_SIPI=yes
+OTHER_MACROS_CALL_BASEFILE=yes
+
+O_BASE=${O}
+
+file_with_exts=/share/file.txt /home/yabraham/doc.txt
+
+BASE=${.CURDIR}/../..
+BASE:=${BASE:tA}
+#.warning ${BASE}
+
+#.warning ${file_with_exts:M*.txt}
+.if "${file_with_exts:M*.S}" != ""
+.error file_with_exts is empty.
+.endif
+
+.if "${:!rmdir ${O_BASE}/.dumdummu/ > /dev/null 2>&1; rm ${O_BASE}/.dumdummu > /dev/null 2>&1; { mkdir -p ${O_BASE}/.dumdummu/ > /dev/null 2>&1 || echo "error"; }; exit 0!}"
+.error could not run mkdir!
+.endif
+
+.if "${:!mkdir -p ${O_BASE}/.dumdummu/ > /dev/null 2>&1; { rmdir ${O_BASE}/.dumdummu/ || echo "error"; }; exit 0!}"
+.call print-execute-failure-message rmdir
+.endif
+
+ANALYZERS=splint ccheck cfarma
+PRINTERS=Pretty Quick Mono
+
+.macro Print-Pretty
+	@echo This is $1 print ($2)
+.endmacro
+
+.macro Print-Quick
+	@echo This is $1 print ($2)
+.endmacro
+
+.macro Print-Mono
+	@echo This is $1 print ($2)
+.endmacro
+
+MK=make
+
+verbose-redirect = > /dev/null 2>&1
+
+INCDIRS=/usr/include /usr/share/include /usr/examples/inc current/include
+
+#.error ${INCDIRS:Q:S/\ / -I/g}
+#.error ${INCDIRS:tw}
+#.error ${INCDIRS:@v@-I${v}@}
+
+space = 
+comma = ,
+
+items=Item1 Item2 Item3
+#.error Items are ${items:Q:S/\ /${comma}/g}
+
+wildcard_files = *.o *.s *.asm *.bin *.lds
+#.error files: ${wildcard_files:@v@DIR/${v}@}
+#.error files: ${wildcard_files:Q:S/\ /,/g:S/\\//g}
+
+all:
+	@echo My name is ${1} ${2}
+	@echo My name is $1 $2
+	@echo My name is ${FirstName} ${LastName}
+	@echo machine is ${machine}
+	@echo utility is ${util}
+	@echo list is ${list}
+	@echo The \# of items in list is ${list:[#]}
+	@echo item0 is ${list:[0]}
+	@echo item1 is ${item1}
+	@echo item2 is ${list:[2]}
+	@echo item3 is ${list:[3]}
+	@echo item4 is ${list:[4]}
+	@echo item2,3 is ${list:[2..3]}
+	@echo words is ${words}
+	@echo ordered words is ${words:O}
+	@echo revered ordered words is ${words:Or}
+	@echo num is ${nums}
+	@echo ordered nums is ${nums:On}
+	@echo revered ordered nums is ${nums:Onr}
+	@echo basename is ${basename}
+	@echo dirname is ${dirname}
+	@echo file_basename is ${file_basename}
+	@echo file_dirname is ${file_dirname}
+	@echo file_ext is ${file_ext}
+	@echo file_all is ${file_all}
+	@echo cond is ${cond}
+	-@ls /f
+	@echo CPU is ${CPU:?${CPU}:-}
+	@echo var is ${var}
+	@echo path is ${path}
+	@echo the absolute path of this Makefile is \"${MK:tA}\"
+	@echo the absolute path of cwd is \"${.CURDIR:tA}\"
+.call PrintIt "My Name Is Yaniv"
+.call PrintIt "My Name Is Yaniv" ${verbose-redirect}
+.if "${:!lsd > /dev/null 2>&1 || echo "error"; exit 0!}"
+	@echo COULD NOT DETECT OS.
+.else
+	@echo OKAY: DETECTED THE OS.
+.endif
+.if "${:!echo demo | ${sed} 's/demo/lego/g' > /dev/null 2>&1 || echo "error"; exit 0!}"
+	@echo COULD NOT EXECUTE sed.
+.else
+	@echo OKAY: Executed Sed.
+.endif
+.for i in ${.TARGET} ${.TARGET:R}.gz
+	@${t::=$i}
+	@echo ${i}
+	@echo 'The target is ${t:T}.'
+.endfor
+.call NoParam
+.call PrintName ${FirstName},${LastName}
+	@echo Macro: file is ${file}
+	@echo -n "Macro BaseFile is "
+.call BaseFile ${file}
+	@echo -n "Macro DirFile is "
+.call DirFile ${file}
+	@echo "commandline is ${cmdline:T:S/ /,/g}"
+#.call ShellMacro
+.if defined(CALL_OTHERS_MACROS) && ("${CALL_OTHERS_MACROS}" == "yes" || "${MIS_SIPI}" == "yes" )
+	@echo ========================
+.call CallOtherMacros Name,Family
+	@echo ========================
+.endif
+	@echo END OF OTHER MACRO
+
+.if 1 == 0
+.for analyzer in ${ANALYZERS}
+.call PrintIt ${analyzer}
+	@echo ===============
+.endfor
+	@echo END OF ANALYZERS
+.for printer in ${PRINTERS}
+.call Print-${printer} ${printer},NECESS
+	@echo ===============
+.endfor
+	@echo END OF PRINTERS
+.endif
+
+none:
+
+try:
+	@echo the target is ${.TARGET}
+
+files=parser.c main.c mpower.c kernel/start.c
+files:=${files:S/.c/.o/:@v@OUTPUT/${v}@}
+todo:
+	@echo ${files}
+
+SUBDIRS.local = files		\
+			include
+
+O=outputfromall
+
+test.o: test.c
+	@echo Compiling ${O}/${.TARGET} from ${.OODATE}
+.call CompileMacro ${O}/${.TARGET},${.ALLSRC}
+	@echo finished building ${.TARGET} from ${.OODATE}
+
+test2.o: test2.c
+.call CompileMacro ${.TARGET},${.ALLSRC}
+
+.o.c:
+	@echo ${.TARGET}
+#.call CompileMacro ${.TARGET},${.ALLSRC}
+
+test: test.o test2.o
+	@echo test
+
+#.call LinkMacro ${.TARGET},${.ALLSRC}

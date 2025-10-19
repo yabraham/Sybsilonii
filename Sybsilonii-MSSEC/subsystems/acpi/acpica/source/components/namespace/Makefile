@@ -1,0 +1,28 @@
+SRCS = \
+	nsaccess.c			\
+	nsalloc.c			\
+	nsarguments.c		\
+	nsconvert.c			\
+	nsdump.c				\
+	nsdumpdv.c			\
+	nseval.c				\
+	nsinit.c				\
+	nsload.c				\
+	nsnames.c			\
+	nsobject.c			\
+	nsparse.c			\
+	nspredef.c			\
+	nsprepkg.c			\
+	nsrepair2.c			\
+	nsrepair.c			\
+	nssearch.c			\
+	nsutils.c			\
+	nswalk.c				\
+	nsxfeval.c			\
+	nsxfname.c			\
+	nsxfobj.c
+
+BASEDIR = ${.CURDIR}/../../../../../..
+.include "${BASEDIR}/subsystems/acpi/acpica/makedefs/Makefile.inc"
+.include "${BASEDIR}/makedefs/subdir.mk"
+.-include "${BASEDIR}/subsystems/acpi/acpica/makedefs/Makefile.post.inc"

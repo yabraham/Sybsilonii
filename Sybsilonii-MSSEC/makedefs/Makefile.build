@@ -1,0 +1,12 @@
+.if !defined(__${.PARSEDIR:tA}/${.PARSEFILE}__)
+__${.PARSEDIR:tA}/${.PARSEFILE}__ = 1
+
+all: locals subdirs finish
+
+.include "${BASEDIR}/makedefs/Makefile.subdirs"
+.include "${BASEDIR}/makedefs/general.mk"
+.include "${BASEDIR}/makedefs/dependencies.mk"
+.include "${BASEDIR}/makedefs/recipes.mk"
+
+.endif # __${.PARSEDIR:tA}/${.PARSEFILE}__ = 1
+### Sof (EOF) ######################################################################################

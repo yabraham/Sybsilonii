@@ -1,0 +1,44 @@
+local_SRCS = \
+	startup.S			\
+	bootstrap.S			\
+	trampoline.S		\
+	progress.c
+
+.if "${ARCH}" == "x86_32" || "${ARCH}" == "i386"
+local_SRCS += parameters_i386.c
+.else
+local_SRCS += parameters_x86_64.c
+.endif
+
+BASEDIR = ${.CURDIR}/../../../..
+.include "${BASEDIR}/makedefs/subdir.mk"
+
+print_ARCH = i386
+
+.macro TOOLCHAIN_execute-assembler
+.call TOOLCHAIN_execute-assembler-32bit_realmode_for_MP $1,$2
+.endmacro
+
+.macro TOOLCHAIN_execute-c-compiler
+.call TOOLCHAIN_execute-compiler-32bit_realmode_for_MP $1,$2
+.endmacro
+
+.macro TOOLCHAIN_execute-preprocessor-asm
+.call TOOLCHAIN_execute-preprocessor-asm-32bit_realmode_for_MP $1,$2,$3
+.endmacro
+
+####################################################################################################
+## DEPENDENCY SPECIFICATIONS for C source code files
+####################################################################################################
+.call define_target_for_source_file local_SRCS,c,o,${O},compile-c-source-file,check-c-source-file
+
+####################################################################################################
+## DEPENDENCY SPECIFICATIONS for assembly source files
+####################################################################################################
+.call define_target_for_source_file local_SRCS,S,o,${O},assemble-source-file,check-assembly-source-file
+#.call define_target_for_source_file local_SRCS,asm,o,${O},assemble-source-file,check-assembly-source-file
+
+####################################################################################################
+## DEPENDENCY SPECIFICATIONS for linker scripts
+####################################################################################################
+.call define_target_for_source_file local_SRCS,lds,lds,${O},preprocess-linker-script,

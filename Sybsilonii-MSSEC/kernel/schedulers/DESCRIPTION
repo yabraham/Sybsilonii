@@ -1,0 +1,58 @@
+
+Schedulers
+-------------------------------------------------------------------------------
+ There are four different schedulers in Sybsilonii:
+
+  Thread Scheduler
+    -------------------------------------------------------------------------------------
+    The Sybsilonii's Thread Scheduler is a modular and preemptive priority-based
+    scheduler that dictates the code flow of the system in the absence of external
+    hardware events and exceptions. Specifically it determines which, when and
+    the time duration tasks are given the chance to execute, i.e. allocated
+    processor time; those decisions, or policy, is parameterized and associated
+    with each thread independently and governed by scheduling disciplines (e.g.
+    Round-Robin, Weight Round-Robin) that can be changed at runtime. The thread
+    scheduler is the subsystem in the Sybsilonii OS that supports the multitasking,
+    multithreading and multiprocessing execution environments.
+
+  Interrupt Scheduler
+    -------------------------------------------------------------------------------------
+    The Sybsilonii's Interrupt Scheduler is a preemptive priority-based scheduler
+    which receives external hardware interrupts and orchestrates their service
+    in coordination with hardware interrupt controllers (e.g. OpenPIC, MPIC,
+    APIC, IPIC and VIC).
+
+  I/O Scheduler
+    -------------------------------------------------------------------------------------
+    The I/O Scheduler is the I/O devices coordinator which means that it
+    coordinates operational requests (e.g. read/write) for I/O devices from the
+    kernel and user processes and appointing the appropriate device driver or
+    kernel module to satisfy the request. When the request is satisfied (i.e.
+    read or write is completed.) the I/O scheduler notifies the initiator of
+    that request at which point it can ask for the delivery of the data produced
+    by that request.
+
+  Packet/Network Scheduler
+    -------------------------------------------------------------------------------------
+    The Packet Scheduler (also named Network Scheduler) regulates the flow and
+    order of network packets in receiving and transmitting buffers of Network
+    Interface Controllers (NIC) according to packet classification rules and
+    administrative policies. The packet scheduler in Sybsilonii is modular,
+    meaning that different algorithms can be employed (e.g. FIFO, RR, WRR, ALTQ,
+    AVQ, CBQ) and changed dynamically at runtime as the scheduling discipline
+    for different protocol stacks. Packet scheduling has a dramatic effect of
+    the overall performance of the networking subsystem and thus needs to have
+    low latencies as well as high throughput.
+    - The packet scheduler subsystem is located under /network/schedulers.
+
+  Memory Scheduler
+    -------------------------------------------------------------------------------------
+    Memory schedulers are hardware units which introduce memory access scheduling
+    in which main memory (e.g. DRAM) access (loads and stores) are scheduled,
+    possibly satisfying the memory operations out of order than the memory
+    references made by the processor to optimize memory systen performance,
+    similar to how the execution unit of modern pipelined processors complete
+    instructions execution out of order that ay be different than dictated by the
+    program (program order).
+    - The memory scheduler subsystem is located under /memory-management/schedulers.
+

@@ -1,0 +1,53 @@
+
+.-------------------------------------------------------------------------------.
+| Subsystems                                                                    |
+.-------------------------------------------------------------------------------.
+
+ There are several different subsystems in Sybsilonii:
+
+  - power (Power Management)
+    -----------------------------------------------------------------------------------------------------
+       Management of CPU power and power economic policies as well as interface code of system power
+    control and monitoring circuity such as PMIC.
+
+  - openfirmware
+    -----------------------------------------------------------------------------------------------------
+       The "Open Firmware Device Tree", or simply Device Tree (DT), is a data structure and language for
+    describing hardware.  More specifically, it is a description of hardware that is readable by an
+    operating system so that the operating system doesn't need to hard code details of the machine.
+
+  - acpi
+    -----------------------------------------------------------------------------------------------------
+        ACPI (Advanced Configuration and Power Interface) establishes industry-standard
+     interfaces enabling OS-directed configuration, power management, and thermal management
+     of mobile, desktop, and server platforms.
+
+        The ACPI Component Architecture (also referred to by the term "ACPICA") defines and
+     implements a group of software components that together create an implementation of
+     the ACPI specification.
+
+     The components of the architecture include:
+
+     •) Kernel-resident ACPICA Subsystem component that provides the fundamental ACPI services
+        such as the AML interpreter and namespace management.
+     •) An OS Services Layer for each host operating system to provide OS support for the ACPICA
+        Subsystem.
+     •) An ASL compiler-disassembler for translating ASL code to AML byte code and for disassembling
+        existing binary ACPI tables back to ASL source code.
+     •) Several ACPI utilities for executing the interpreter in ring 3 user space, extracting binary
+        ACPI tables from the output of the AcpiDump utility, and translating the ACPICA source
+        code to Linux/Unix format.
+
+    (based on the description taken from "Intel ACPICA user guide and programmer reference")
+
+  - smbios
+    -----------------------------------------------------------------------------------------------------
+       The System Management BIOS (SMBIOS) is a specification that defines data structures and access
+    methods that are used to read management information produced by the BIOS firmware. This allows the
+    operating system to easily discover peripheral devices and gather information about the underlying
+    hardware instead of probing the hardware directly to discover what devices are present.
+    SMBIOS is mostly used for asset management to determine and audit the hardware and not for any
+    initialization nor configuration purposes.
+    The SMBIOS specification is produced by the Distributed Management Task Force (DMTF).
+    The standard is available @ www.dmtf.org/standards/smbios.
+

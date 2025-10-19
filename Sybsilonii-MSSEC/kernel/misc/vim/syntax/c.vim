@@ -1,0 +1,1 @@
+syntax keyword	Statement restrict typeof typeof_unqual typeid new vnew init vinit init_superclass deinit clone delete initiate terminate _isError _isErrorOrNull _isValid _MkStatus _MkError _MkWarning _GetStatus _RmStatus _RmError _RmWarning _status_of_Error upcast downcast dynamic_cast static_cast

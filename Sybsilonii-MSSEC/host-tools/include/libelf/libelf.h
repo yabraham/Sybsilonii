@@ -1,0 +1,5 @@
+#include "../binutils/libelf/gelf.h"
+#include "../binutils/libelf/_libelf_ar.h"
+#include "../binutils/libelf/_libelf_config.h"
+#include "../binutils/libelf/_libelf.h"
+#include "../binutils/libelf/libelf.h"

@@ -1,0 +1,52 @@
+ensure_file_exist()
+{
+	if ! ls $1
+	then
+		>&2 echo "$this_filename: ERROR: The file \`$1' does not exist in the filesystem."
+		exit 100
+	fi
+}
+
+ensure_file_not_exist()
+{
+	if test -e $1
+	then
+		>&2 echo "$this_filename: ERROR: The file \`$1' already exist in the filesystem."
+		exit 100
+	fi
+}
+
+check_basedir_access()
+{
+	if ! ls $1 > /dev/null 2>&1
+	then
+		>&2 echo "$this_filename: ERROR: The code base directory \`$1' is not exist or cannot be accessed."
+		exit 100
+	fi
+}
+
+check_valid_arch()
+{
+	local basedir=$1
+	local arch=$2
+	if ! ls ${basedir}/architectures/${arch} > /dev/null 2>&1
+	then
+		>&2 echo "$this_filename: ERROR: The chosen architecture (\`$arch') must have a subdirectory" \
+			"under ${basedir}/architectures."
+		exit 100
+	fi
+}
+
+check_valid_cpu()
+{
+	local basedir=$1
+	local arch=$2
+	local vendor=$3
+	local cpu=$4
+	if ! ls ${basedir}/architectures/${arch}/models/{vendor}/${cpu} > /dev/null 2>&1
+	then
+		>&2 echo "$this_filename: ERROR: The chosen processor (\`$cpu') must have a subdirectory" \
+			"under ${basedir}/architectures/${arch}/processors."
+		exit 100
+	fi
+}

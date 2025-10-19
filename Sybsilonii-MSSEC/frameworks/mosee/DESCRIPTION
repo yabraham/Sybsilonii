@@ -1,0 +1,9 @@
+
+Modular Operating System Execution Environment (MOSEE)
+---------------------------------------------------------------------------------.
+ The Modular Operating System Execution Environment (MOSEE) provides modular
+ execution environment for userspace programs to run in and request system
+ services such as memory management and I/O access. The MOSEE also supports user
+ programs compiled for different runtime execution environment such as Linux,
+ FreeBSD and NetBSD.
+

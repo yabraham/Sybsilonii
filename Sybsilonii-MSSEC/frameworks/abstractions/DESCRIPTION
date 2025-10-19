@@ -1,0 +1,13 @@
+
+Hardware Abstraction Layer (HAL)
+------------------------------------------------------------------------------
+ The HAL (Hardware Abstraction Layer) is the framework that provide hardware
+ abstraction for the rest of the OS codespace.  The HAL is basically a set of
+ standard routines that emulate platform-specific details giving OS programs
+ access to hardware components and resources without the programs knowing the
+ intimate details and protocols that needs to be followed, thus contribute
+ greatly to the portability of operating system.
+ The HAL provides software-based primitives (i.e. APIs) that are available to
+ OS programs and device drivers to interface and manipulate the hardware without
+ caring or knowing about CPU instructions and other hardware specifics.
+

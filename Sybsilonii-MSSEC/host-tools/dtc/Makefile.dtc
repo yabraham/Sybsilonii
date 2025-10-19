@@ -1,0 +1,21 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+# Makefile.dtc
+#
+# This is not a complete Makefile of itself.  Instead, it is designed to
+# be easily embeddable into other systems of Makefiles.
+#
+HOST_SRCS += \
+	checks.c				\
+	data.c				\
+	dtc.c					\
+	flattree.c			\
+	fstree.c				\
+	livetree.c			\
+	srcpos.c				\
+	treesource.c		\
+	util.c
+
+#HOST_SRCS += yamltree.c
+
+#DTC_GEN_SRCS = dtc-lexer.c dtc-parser.c
+#DTC_OBJS = ${HOST_SRCS:%.c=%.o} ${DTC_GEN_SRCS:%.c=%.o}

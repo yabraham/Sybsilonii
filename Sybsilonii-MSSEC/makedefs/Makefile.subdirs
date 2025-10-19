@@ -1,0 +1,41 @@
+
+ ###################################################################################################
+ ##                                                                                               ##
+ ##             _.: Sybsilonii- Management Software System for Embedded Computers :._             ##
+ ##  ___________________________________________________________________________________________  ##
+ ##                                                                                               ##
+ ##  This file was typeset in ASCII (ANSI3.4-1968) character set with tabstop set to 3.           ##
+ ##  Please refer to the LICENSE file in the top-level directory for license information.         ##
+ ##                                                                                               ##
+ ###################################################################################################
+ ##                                                                                               ##
+ ##   ▄▄▄▄▄▄▄ ▄▄   ▄▄ ▄▄▄▄▄▄▄ ▄▄▄▄▄▄▄ ▄▄▄ ▄▄▄     ▄▄▄▄▄▄▄ ▄▄    ▄ ▄▄▄ ▄▄▄     ▄▄▄ ▄▄▄ ▄▄▄▄▄▄▄ ▄▄▄▄▄▄▄ ▄▄▄▄▄▄▄ ▄▄▄▄▄▄▄
+ ##  █       █  █ █  █  ▄    █       █   █   █   █       █  █  █ █   █   █   █  █ █  █       █       █       █       █
+ ##  █  ▄▄▄▄▄█  █▄█  █ █▄█   █  ▄▄▄▄▄█   █   █   █   ▄   █   █▄█ █   █   █   █   █   █  ▄▄▄▄▄█  ▄▄▄▄▄█    ▄▄▄█       █
+ ##  █ █▄▄▄▄▄█       █       █ █▄▄▄▄▄█   █   █   █  █ █  █       █   █   █ - █       █ █▄▄▄▄▄█ █▄▄▄▄▄█   █▄▄▄█     ▄▄█
+ ##  █▄▄▄▄▄  █▄     ▄█  ▄   ██▄▄▄▄▄  █   █   █▄▄▄█  █▄█  █  ▄    █   █   █ - █   ▄   █▄▄▄▄▄  █▄▄▄▄▄  █    ▄▄▄█    █
+ ##   ▄▄▄▄▄█ █ █   █ █ █▄█   █▄▄▄▄▄█ █   █       █       █ █ █   █   █   █   █  █ █  ▄▄▄▄▄█  █▄▄▄▄▄█ █   █▄▄▄█    █▄▄
+ ##  █▄▄▄▄▄▄▄█ █▄▄▄█ █▄▄▄▄▄▄▄█▄▄▄▄▄▄▄█▄▄▄█▄▄▄▄▄▄▄█▄▄▄▄▄▄▄█▄█  █▄▄█▄▄▄█▄▄▄█   █▄▄█ █▄▄█▄▄▄▄▄▄▄█▄▄▄▄▄▄▄█▄▄▄▄▄▄▄█▄▄▄▄▄▄▄█
+ ##                                                                                               ##
+ ###################################################################################################
+
+.if !defined(__${.PARSEDIR:tA}/${.PARSEFILE}__)
+__${.PARSEDIR:tA}/${.PARSEFILE}__ = 1
+
+SUBDIRS =
+SUBDIRS += library/
+SUBDIRS += architectures/
+SUBDIRS += memory-management/
+SUBDIRS += kernel/
+SUBDIRS += frameworks/
+SUBDIRS += subsystems/
+SUBDIRS += network/
+SUBDIRS += drivers/
+SUBDIRS += filesystems/
+SUBDIRS += virtualization/
+SUBDIRS += validation/
+SUBDIRS += userland/
+SUBDIRS += applications/
+
+.endif # __${.PARSEDIR:tA}/${.PARSEFILE}__ = 1
+### Sof (EOF) ######################################################################################

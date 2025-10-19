@@ -1,0 +1,10 @@
+
+Timerbase
+----------------------------------------------------------------------------------.
+ The timerbase is the framework that provide programmable real time and timer
+ services for the OS kernel and userspace, such as timers which on expiration
+ triggers an event (e.g. for sleep()ing), deferrable timers for efficient power
+ management, real time measurements and timestamps.
+ The OS supports a range of clock sources which provides various kinds of elapsed
+ real and virtual time as well as interval timers.
+

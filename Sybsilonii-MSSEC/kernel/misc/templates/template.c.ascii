@@ -1,0 +1,185 @@
+
+/***************************************************************************************************
+ **                                                                                               **
+ **             _.: Sybsilonii- Management Software System for Embedded Computers :._             **
+ ** _____________________________________________________________________________________________ **
+ **                                                                                               **
+ **  Filename:    filename.c                                                                      **
+ **  Description: DESCRIPTION AND PURPOSE OF THIS FILE SHOULD BE PLACED HERE.                     **
+ ** _____________________________________________________________________________________________ **
+ **                                                                                               **
+ **  The code in this file conforms to the ISO/IEC 9899:2024 (C23) and ANSI C standard.           **
+ **  This file was typeset in ASCII (ANSI3.4-1968) character set with tabstop set to 3.           **
+ **  Please refer to the LICENSE file in the top-level directory for license information.         **
+ **                                                                                               **
+ ***************************************************************************************************/
+
+/*-
+ * Copyright (c) <YEARS> YOUR NAME HERE <YOUR_EMAIL_ADDRESS@HERE>
+ * All rights reserved.
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions
+ * are met:
+ *
+ *  1. Redistributions of source code must retain the above copyright
+ *     notice, this list of conditions and the following disclaimer.
+ *  2. Redistributions in binary form must reproduce the above copyright
+ *     notice, this list of conditions and the following disclaimer in the
+ *     documentation and/or other materials provided with the distribution.
+ *
+ * THIS SOFTWARE IS PROVIDED BY YANIV ABRAHAM AND CONTRIBUTORS “AS IS” AND
+ * ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+ * IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+ * ARE DISCLAIMED.  IN NO EVENT SHALL YANIV ABRAHAM OR CONTRIBUTORS BE LIABLE
+ * FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+ * DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+ * SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+ * CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+ * OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+ * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ */
+
+/* ____________________________________________________________________________________________________ */
+
+#if !defined(__KERNEL__) && !defined(STANDALONE)
+#  error This is a Sybsilonii kernel module and should NOT be compiled as user space program!
+#endif
+
+/* --------------------------------------------------------------------------------------------------- */
+
+#include <types.h>
+#include <assertion.h>
+#include <template.h>
+
+/* --------------------------------------------------------------------------------------------------- */
+
+  ///////////////////////////////////////////////////////////////////////////////////////////////////
+ //                                                                                                 //
+ //   _                                            _                                                //
+ //  |  Symbols and typedefs definitions (private)  |                                               //
+ //  V                                              V                                               //
+ //                                                                                                 //
+  ///////////////////////////////////////////////////////////////////////////////////////////////////
+
+  ///////////////////////////////////////////////////////////////////////////////////////////////////
+ //                                                                                                 //
+ //   _                                  _                                                          //
+ //  |  Data layout definition (private)  |                                                         //
+ //  V                                    V                                                         //
+ //                                                                                                 //
+  ///////////////////////////////////////////////////////////////////////////////////////////////////
+
+  ///////////////////////////////////////////////////////////////////////////////////////////////////
+ //                                                                                                 //
+ //   _                             _                                                               //
+ //  |  Private function prototypes  |                                                              //
+ //  V                               V                                                              //
+ //                                                                                                 //
+  ///////////////////////////////////////////////////////////////////////////////////////////////////
+
+  ///////////////////////////////////////////////////////////////////////////////////////////////////
+ //                                                                                                 //
+ //   _                                  _                                                          //
+ //  |  Private functions implementation  |                                                         //
+ //  V                                    V                                                         //
+ //                                                                                                 //
+  ///////////////////////////////////////////////////////////////////////////////////////////////////
+
+  ///////////////////////////////////////////////////////////////////////////////////////////////////
+ //                                                                                                 //
+ //   _                            _                                                                //
+ //  |  Public functions prototype  |                                                               //
+ //  V                              V                                                               //
+ //                                                                                                 //
+  ///////////////////////////////////////////////////////////////////////////////////////////////////
+
+  ///////////////////////////////////////////////////////////////////////////////////////////////////
+ //                                                                                                 //
+ //   _                                 _                                                           //
+ //  |  Public functions implementation  |                                                          //
+ //  V                                   V                                                          //
+ //                                                                                                 //
+  ///////////////////////////////////////////////////////////////////////////////////////////////////
+
+/* _____________________________________________________________________________________________________ */
+/*******************************************************************************************************
+ * Function Name : FUNCTION_NAME
+ * Description   : DESCRIPTION OF FUNCTION_NAME AND ITS PURPOSE
+ * -----------------------------------------------------------------------------------------------------
+ * Parameters    : @PARAM1 - DESCRIPTION OF PARAM1
+ *                 ...     - ...
+ *                 @PARAM2 - DESCRIPTION OF PARAMn
+ * Return        : DESCIPTION OF OUTPUT
+ * -----------------------------------------------------------------------------------------------------
+ * Notes         : ADD YOUR NOTES HERE
+ *******************************************************************************************************/
+
+  ///////////////////////////////////////////////////////////////////////////////////////////////////
+ //                                                                                                 //
+ //   _                                      _                                                      //
+ //  |  Helper function prototypes (private)  |                                                     //
+ //  V                                        V                                                     //
+ //                                                                                                 //
+  ///////////////////////////////////////////////////////////////////////////////////////////////////
+
+  ///////////////////////////////////////////////////////////////////////////////////////////////////
+ //                                                                                                 //
+ //   _                                           _                                                 //
+ //  |  Helper functions implementation (private)  |                                                //
+ //  V                                             V                                                //
+ //                                                                                                 //
+  ///////////////////////////////////////////////////////////////////////////////////////////////////
+
+/* _____________________________________________________________________________________________________ */
+/*******************************************************************************************************
+ * Function Name : FUNCTION_NAME
+ * Description   : DESCRIPTION OF FUNCTION_NAME AND ITS PURPOSE
+ * -----------------------------------------------------------------------------------------------------
+ * Parameters    : @PARAM1 - DESCRIPTION OF PARAM1
+ *                 ...     - ...
+ *                 @PARAM2 - DESCRIPTION OF PARAMn
+ * Return        : DESCIPTION OF OUTPUT
+ * -----------------------------------------------------------------------------------------------------
+ * Notes         : ADD YOUR NOTES HERE
+ *******************************************************************************************************/
+
+  ///////////////////////////////////////////////////////////////////////////////////////////////////
+ //                                                                                                 //
+ //   _                                 _                                                           //
+ //  |  Type Description Implementation  |                                                          //
+ //  V                                   V                                                          //
+ //                                                                                                 //
+  ///////////////////////////////////////////////////////////////////////////////////////////////////
+
+/* ____________________________________________________________________________________________________ */
+/*******************************************************************************************************
+ * Function Name : CLASS_constructor (CLASS::constructor)
+ * Description   : This is the constructor function for the class CLASS.
+ * -----------------------------------------------------------------------------------------------------
+ * Parameters    : @self   - The instance of the CLASS class to be initialized (constructed).
+ *                 @status - Status object to receive the status object of the object construction.
+ *                 @name   - The name to give to the constructed CLASS.
+ *                 @parent - The parent of the constructed CLASS or NULL if no parent.
+ *                 @param  - Any parameter (usually a pointer) that is meaningful to the CLASS.
+ * Return        : A pointer to the newly initialized CLASS.
+ * -----------------------------------------------------------------------------------------------------
+ * Notes         : Constructors main purpose is to initialize the allocated memory and make it a
+ *                 constructed CLASSs, therefore the memory for the CLASS (@self) should have already
+ *                 been allocated before the constructor is called!
+ *******************************************************************************************************/
+
+/* ____________________________________________________________________________________________________ */
+/*******************************************************************************************************
+ * Function Name : CLASS_destructor (CLASS::destructor)
+ * Description   : This is the destructor function for the class CLASS.
+ * -----------------------------------------------------------------------------------------------------
+ * Parameters    : @self   - The instance of the CLASS class to be destroyed.
+ * Return        : A pointer to a constructed CLASS (CLASS whose constructor was called successfully)
+ * -----------------------------------------------------------------------------------------------------
+ * Notes         : The destructor does -NOT- release any memory allocated for it (@self) by the user
+ *                 rather only its own resources are released back to the system.
+ *******************************************************************************************************/
+
+/* ___________________________________________________________________________________________________ */
+/* Sof (EOF) */

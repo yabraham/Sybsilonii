@@ -1,0 +1,8 @@
+section system "GNU Compilers Collection"
+toolchain gnu
+option TOOLCHAIN_CC_FLAGS -m601
+option TOOLCHAIN_CXX_FLAGS -m601
+option TOOLCHAIN_CPP_FLAGS
+option TOOLCHAIN_AS_FLAGS -m601
+option TOOLCHAIN_LD_FLAGS
+

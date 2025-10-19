@@ -1,0 +1,8 @@
+
+Kernel modular framework
+-------------------------------------------------------------------------------
+
+The kernel modular framework allows kernel modules to be dynamically added to and removed
+from a running system and by that to add and remove functionality to the system.
+A kernel linker resolves symbol references between the module and the rest of the kernel.
+

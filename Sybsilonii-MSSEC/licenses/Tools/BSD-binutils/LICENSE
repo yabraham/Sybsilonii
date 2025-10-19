@@ -1,0 +1,49 @@
+The Elftoolchain Project
+========================
+
+.. contents::
+..
+
+Description
+-----------
+
+This software implements essential compilation tools and libraries for:
+
+- managing program objects conforming to the ELF_ object format, and
+- for managing DWARF_ debugging information in ELF objects.
+
+The project currently implements the following utilities and
+libraries:
+
+    =========== ============================================
+    Name        Description
+    =========== ============================================
+    ar          Archive manager.
+    addr2line   Debug tool.
+    brandelf    Manage the ELF brand on executables.
+    c++filt     Translate encoded symbols.
+    elfcopy     Copy and translate between object formats.
+    elfdump     Diagnostic tool.
+    findtextrel Find undesired text relocations.
+    libdwarf    DWARF access library.
+    libelf      ELF access library.
+    mcs         Manage comment sections.
+    nm          List symbols in an ELF object.
+    ranlib      Add archive symbol tables to an archive.
+    readelf     Display ELF information.
+    size        List object sizes.
+    strings     Extract printable strings.
+    strip       Discard information from ELF objects.
+    =========== ============================================
+
+.. _ELF: http://en.wikipedia.org/wiki/Executable_and_Linkable_Format
+.. _DWARF: http://www.dwarfstd.org/
+
+
+Copyright and License
+---------------------
+
+This code is copyright its authors, and is distributed under the `BSD
+License`_.
+
+.. _BSD License: http://www.opensource.org/licenses/bsd-license.php

@@ -1,0 +1,67 @@
+
+ ###################################################################################################
+ ##                                                                                               ##
+ ##             _.: Sybsilonii- Management Software System for Embedded Computers :._             ##
+ ##  ___________________________________________________________________________________________  ##
+ ##                                                                                               ##
+ ##   Makefile for producing images for various platforms.                                        ##
+ ##                                                                                               ##
+ ##  This file was typeset in ASCII (ANSI3.4-1968) character set with tabstop set to 3.           ##
+ ##  Please refer to the LICENSE file in the top-level directory for license information.         ##
+ ##                                                                                               ##
+ ###################################################################################################
+ ##                                                                                               ##
+ ##   ▄▄▄▄▄▄▄ ▄▄   ▄▄ ▄▄▄▄▄▄▄ ▄▄▄▄▄▄▄ ▄▄▄ ▄▄▄     ▄▄▄▄▄▄▄ ▄▄    ▄ ▄▄▄ ▄▄▄     ▄▄▄ ▄▄▄ ▄▄▄▄▄▄▄ ▄▄▄▄▄▄▄ ▄▄▄▄▄▄▄ ▄▄▄▄▄▄▄
+ ##  █       █  █ █  █  ▄    █       █   █   █   █       █  █  █ █   █   █   █  █ █  █       █       █       █       █
+ ##  █  ▄▄▄▄▄█  █▄█  █ █▄█   █  ▄▄▄▄▄█   █   █   █   ▄   █   █▄█ █   █   █   █   █   █  ▄▄▄▄▄█  ▄▄▄▄▄█    ▄▄▄█       █
+ ##  █ █▄▄▄▄▄█       █       █ █▄▄▄▄▄█   █   █   █  █ █  █       █   █   █ - █       █ █▄▄▄▄▄█ █▄▄▄▄▄█   █▄▄▄█     ▄▄█
+ ##  █▄▄▄▄▄  █▄     ▄█  ▄   ██▄▄▄▄▄  █   █   █▄▄▄█  █▄█  █  ▄    █   █   █ - █   ▄   █▄▄▄▄▄  █▄▄▄▄▄  █    ▄▄▄█    █
+ ##   ▄▄▄▄▄█ █ █   █ █ █▄█   █▄▄▄▄▄█ █   █       █       █ █ █   █   █   █   █  █ █  ▄▄▄▄▄█  █▄▄▄▄▄█ █   █▄▄▄█    █▄▄
+ ##  █▄▄▄▄▄▄▄█ █▄▄▄█ █▄▄▄▄▄▄▄█▄▄▄▄▄▄▄█▄▄▄█▄▄▄▄▄▄▄█▄▄▄▄▄▄▄█▄█  █▄▄█▄▄▄█▄▄▄█   █▄▄█ █▄▄█▄▄▄▄▄▄▄█▄▄▄▄▄▄▄█▄▄▄▄▄▄▄█▄▄▄▄▄▄▄█
+ ##                                                                                               ##
+ ###################################################################################################
+
+.if !defined(__${.PARSEDIR:tA}/${.PARSEFILE}__)
+__${.PARSEDIR:tA}/${.PARSEFILE}__ = 1
+
+.NOTPARALLEL:
+
+.export BASEDIR ?= ${.CURDIR:tA}
+
+all: generate-images
+
+.include "${BASEDIR}/makedefs/general.mk"
+
+.PHONY: generate-images
+generate-images:
+	@echo " ${UNDERLINE}${GREEN}Generating virtual machine images in ${UNDERLINE}${LGREEN}${DISTBASE}/virtual_machines${RST}${WHITE} - ${RST}"
+	@echo -n "${YELLOW} [IMG] ${DGREEN}Generating virtual machine images for ${GREEN}QEMU${PROMPT_LINE_SUFFIX}${RST} "
+	${Q}mkdir -p ${DISTBASE}/virtual_machines
+	${Q}mkdir -p ${DISTBASE}/virtual_machines/qemu
+	${Q}mkdir -p ${DISTBASE}/virtual_machines/VirtualBox
+	${Q}mkdir -p ${DISTBASE}/virtual_machines/VMware
+	${Q}for srcfile in ${O_BASE}/architectures/${ARCH}/bootstrap/*.bootimg; do \
+		filename=`basename $$srcfile`; \
+		outputfile=`echo ${DISTBASE}/virtual_machines/qemu/$$filename | sed "s/\.bootimg/\.qcow2/g"`; \
+		${QEMU_IMG} convert -O qcow2 $$srcfile $$outputfile; \
+		outputfile=`echo ${DISTBASE}/virtual_machines/qemu/$$filename | sed "s/\.bootimg/\.vdi/g"`; \
+		${QEMU_IMG} convert -O vdi $$srcfile $$outputfile; \
+	done
+	@echo "${WHITE}OK${RST}"
+	@echo -n "${YELLOW} [IMG] ${DGREEN}Generating virtual machine images for ${GREEN}VirtualBox${PROMPT_LINE_SUFFIX}${RST} "
+	${Q}for srcfile in ${O_BASE}/architectures/${ARCH}/bootstrap/*.bootimg; do \
+		filename=`basename $$srcfile`; \
+		outputfile=`echo ${DISTBASE}/virtual_machines/VirtualBox/$$filename | sed "s/\.bootimg/\.vhdx/g"`; \
+		${QEMU_IMG} convert -O vhdx $$srcfile $$outputfile; \
+	done
+	@echo "${WHITE}OK${RST}"
+	@echo -n "${YELLOW} [IMG] ${DGREEN}Generating virtual machine images for ${GREEN}VMware${PROMPT_LINE_SUFFIX}${RST} "
+	${Q}for srcfile in ${O_BASE}/architectures/${ARCH}/bootstrap/*.bootimg; do \
+		filename=`basename $$srcfile`; \
+		outputfile=`echo ${DISTBASE}/virtual_machines/VMware/$$filename | sed "s/\.bootimg/\.vmdk/g"`; \
+		${QEMU_IMG} convert -O vmdk $$srcfile $$outputfile; \
+	done
+	@echo "${WHITE}OK${RST}"
+
+.endif # __${.PARSEDIR:tA}/${.PARSEFILE}__ = 1
+### Sof (EOF) ######################################################################################

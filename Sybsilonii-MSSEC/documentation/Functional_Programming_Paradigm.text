@@ -1,0 +1,86 @@
+
+    A (very) short essay on the advantages of resource-management-free approach
+                           to functional programming
+
+               February 2002,  Yaniv Abraham <yabraham@devils.com>
+
+_______________________________________________________________________________
+
+
+	A function should be designed in such a way that it represents what is to
+be done, given it as arguments only the information required by the algorithm
+(as defined by the algorithm's input) as well as where the results should be
+stored.  More technically, in addition to the input parameters of the algorithm,
+a function should be passed a handler of memory with which it should store the
+output, as well as the constraints on that memory (such as its size limit.)
+This approach has the following advantages:
+
+1. This makes the implementation of the algorithm (function) more consistent
+   with its formal definition and outline; because the formal one is usually
+   expressed in mathematical methods where the mentioning of memory is absent
+   or its specifications are not defined.  That way the concept of memory is
+   abstract to the function as it is in its definition of the algorithm -- the
+   function is almost completely devoted to the implementation of the algorithm
+   rather than performing rather complicated environment set-up before the
+   execution of the algorithm, and environment cleaning at the end. The function
+   is not concerned with how the actions are actually taken on the memory
+   (e.g. LIFO for stack and FIFO for queue), but just how to use it.
+
+2. This simplifies the implementation of the algorithm: The function should
+   concentrate on the algorithm itself and not on memory management which is
+   a technical matter better left to other system resources handling facilities.
+   As said earlier, the function is not concerned with how its actions are
+   actually taken; this relieves the function from implementation-depended
+   considerations and makes it both less prone to errors (in which memory
+   handling is one of the biggest causes of, especially when indirect references
+   to memory involved, e.g. pointers) and more secure (e.g. it will be more
+   resistant to stack overflow attacks.)
+
+3. While it simplifies the implementation of the function, it also makes the
+   function more efficient in terms of performance: Less handling and
+   preparation of memory means that the function can go straight to execute
+   the algorithm and not worry about the environment in which it was called
+   upon (e.g. the function is relieved of acquiring memory, and ensuring
+   the memory is properly released -- especially when the order of these
+   stages matters.)
+
+4. The function becomes more portable and is more independent on implementation
+   details and tools, thus the function can be implemented on number of
+   platforms with no or little changes. Because the memory is abstract, the
+   function will be more willing to absorb changes as they needed (the function
+   have no previous assumptions about the memory which it was working upon
+   which the abstraction did not expose.)
+
+5. The function becomes by its very nature an implicitly reentrant and thus
+   deterministic in behavior when applied in multithreading and multiprocessing
+   environments, as long as the function is given as input memory that is not
+   shared by other elements in the environment (e.g. threads.)  This has also
+   the benefit of alleviating the need to use synchronization mechanisms
+   (e.g. locks) within the implementation of the algorithm (function) or
+   before calling the function.
+
+6. If the function is part of implementation of a system, which means the
+   function is called only by the system, (as opposed to interface function
+   which interacts directly with the user or methods external to the system),
+   it is more likely that performance constraints and fear of redundant
+   checking inhabit the assertion of the arguments and so of the memory
+   given to it. As such, the function can ignore checking the limits on this
+   memory, delegating this checking to the memory management facility which
+   provided this memory. This cannot be done, in most part, if the function
+   manages its own memory, and thus responsible for it (it must ensure the
+   memory is in valid state before use.)
+
+7. Debugging becomes easier as most of memory references come from single or
+   few known points; misuse of memory by a function can be monitored by the
+   facility that handles the memory and that provides it to the function. In the
+   traditional way, one need to check all the ways that lead to this error in
+   order to trace the buggy function; this can be cumbersome in medium and
+   large projects.  In addition, memory activity logging can be a simple matter
+   of logging the same memory facility (provided that the architecture has
+   means of supplying the needed information between the memory management
+   facility and the functions that use it), in contrast to logging each and
+   every function that manages its own memory and other resources.
+
+_______________________________________________________________________________
+
+

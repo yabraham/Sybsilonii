@@ -1,0 +1,26 @@
+
+                    Sybsilonii-MSSEC
+ .___________________________________________________.
+ |                                                   |
+ |                                                   |
+ |                 *** Userspace ***                 |
+ |                                                   |
+ |___________________________.                       |
+ |                           |                       |
+ |                           |                       |
+ |                         /___\  System calls       |
+ |     *** Kernel ***     | ___ | and bidirectional  |
+ |                         \   /  SW communication   |
+ |                           |    links              |
+ |                Interrupts |                       |
+ |                 Traps &   |    (Unpriviliged)     |
+ | Instructions   Exceptions |     Instructions      |
+ |       _            _      |           _           |
+ |      | |          / \     |          | |          |
+ |_____ | | ________ | | ____|_________ | | _________|
+ |      \_/          |_|                \_/          |
+ |                                                   |
+ |                      Hardware                     |
+ |                                                   |
+ |___________________________________________________|
+

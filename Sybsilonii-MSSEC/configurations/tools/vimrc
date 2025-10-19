@@ -1,0 +1,101 @@
+syntax on
+set tabstop=3
+set number
+set cursorline
+set mouse=n
+colorscheme sibhex
+"colorscheme blue
+" Return to last edit position when opening files
+autocmd BufReadPost *
+	\ if line("'\"") > 0 && line("'\"") <= line("$") |
+	\   exe "normal! g`\"" |
+	\ endif
+highlight CursorLine ctermfg=NONE ctermbg=darkblue cterm=bold guifg=NONE guibg=#3c3d37 gui=NONE
+highlight CursorColumn ctermfg=NONE ctermbg=darkgray cterm=NONE guifg=NONE guibg=#3c3d37 gui=NONE
+highlight identifier ctermfg=white ctermbg=NONE cterm=bold guifg=NONE guibg=#3c3d37 gui=NONE
+"highlight LineNr term=underline ctermfg=DarkGreen guifg=Brown
+"highlight Comment term=underline ctermfg=DarkCyan guifg=Brown
+
+set nocompatible
+let g:tagbar_autofocus = 1
+let g:tagbar_width = 90
+let g:tagbar_autoclose = 1
+let g:tagbar_show_tag_linenumbers = 1
+let g:tagbar_position = 'right'
+"let g:tagbar_sort = 1
+let g:NERDTreeWinSize = 60
+let g:NERDTreeQuitOnOpen = 1
+let g:NERDTreeWinPos = 'right'
+let g:NERDTreeShowBookmarks = 1
+let g:bookmark_auto_close = 1
+let g:bookmark_highlight_lines = 0
+let g:bookmark_location_list = 1
+let g:bookmark_display_annotation = 1
+let g:bookmark_auto_save = 1
+let g:airline_theme='papercolor'
+"let g:airline_theme='luna'
+"let g:airline_theme='soda'
+let g:airline#extensions#tabline#enabled = 1
+let g:airline#extensions#tabline#switch_buffers_and_tabs = 1
+let g:airline#extensions#tabline#buffer_idx_mode = 1
+let g:airline#extensions#tagbar#flags = 'f'
+let g:ycm_auto_trigger = 0
+let g:ycm_show_diagnostics_ui = 1
+let g:ycm_enable_semantic_highlighting = 0
+let g:ycm_enable_diagnostic_highlighting = 0
+let g:ycm_echo_current_diagnostic = 1
+let g:ycm_auto_hover = ''
+let g:ycm_update_diagnostics_in_insert_mode = 1
+let g:ycm_max_diagnostics_to_display = 0
+let g:ycm_key_list_stop_completion = ['<Enter>']
+let g:ycm_autoclose_preview_window_after_completion = 1
+let g:ycm_autoclose_preview_window_after_insertion = 1
+let g:ycm_add_preview_to_completeopt = 0
+let g:ycm_enable_diagnostic_signs = 1
+let g:ycm_enable_inlay_hints = 0
+let g:ycm_clear_inlay_hints_in_insert_mode = 1
+let g:ycm_error_symbol = '!!'
+let g:ycm_disable_for_files_larger_than_kb = 0
+let g:ycm_use_clangd = 1
+
+set completeopt=menuone
+highlight Pmenu ctermbg=gray guibg=gray
+highlight PmenuSel ctermfg=white ctermbg=darkblue guibg=blue
+highlight PmenuSbar ctermbg=darkgrey
+highlight PmenuThumb ctermbg=darkyellow
+
+map <C-q> :qa<CR>
+map <silent> <C-S> :update<CR>
+nnoremap <silent> <leader><Home> :bfirst<CR>
+nnoremap <silent> <leader><End> :blast<CR>
+nnoremap <silent> <leader><Right> :bnext<CR>
+nnoremap <silent> <leader><Left> :bprevious<CR>
+nnoremap <silent> <C-tab> :bnext<CR>
+nnoremap <silent> <C-S-tab> :bprevious<CR>
+noremap <silent> <F6> :BookmarkShowAll<CR>
+nnoremap <leader><Tab> :YcmCompleter GoToAlternateFile<CR>
+nnoremap <leader><leader> <C-o>
+nnoremap <leader><Up> :BookmarkPrev<CR>
+nnoremap <leader><Down> :BookmarkNext<CR>
+nnoremap <leader>` :BookmarkAnnotate<CR>
+nnoremap <F5> :YcmDiags<CR>
+nnoremap <silent> <F8> :TagbarToggle fg<CR>
+nnoremap <silent> <F7> :NERDTreeToggle %<CR>
+nmap <C-e> <Plug>(YCMFindSymbolInWorkspace)
+nmap <C-r> :YcmCompleter GoToReferences<CR>
+nnoremap <silent> <2-LeftMouse> :tab YcmCompleter GoTo<CR>
+nnoremap <silent> <C-w> :bdelete<CR>
+nmap <leader>0 <Plug>AirlineRefresh
+nmap <leader>1 <Plug>AirlineSelectTab1
+nmap <leader>2 <Plug>AirlineSelectTab2
+nmap <leader>3 <Plug>AirlineSelectTab3
+nmap <leader>4 <Plug>AirlineSelectTab4
+nmap <leader>5 <Plug>AirlineSelectTab5
+nmap <leader>6 <Plug>AirlineSelectTab6
+nmap <leader>7 <Plug>AirlineSelectTab7
+nmap <leader>8 <Plug>AirlineSelectTab8
+nmap <leader>9 <Plug>AirlineSelectTab9
+nmap <leader>[ <Plug>AirlineSelectPrevTab
+nmap <leader>] <Plug>AirlineSelectNextTab
+
+autocmd BufEnter * if winnr('$') == 1 && exists('b:NERDTree') && b:NERDTree.isTabTree() | quit | endif

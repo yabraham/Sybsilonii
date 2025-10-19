@@ -1,0 +1,182 @@
+﻿
+                   Summary of Code Optimization Techniques
+            September 2011, Yaniv Abraham <yaniv_abraham@yahoo.com>
+    _______________________________________________________________________
+
+This is a brief summary of code optimization techniques (in no specific order)
+that I can think of when facing with the problem of making a piece of code executes
+faster which also increases the overall performance of the system or application:
+
+ 1. Better algorithms, e.g. Binary Search to replace Linear Search.
+    Good algorithms makes for better code but well, you can basically write
+    hundreds of thousands of books on this subject alone but other than that it's
+    pretty self explanatory here but don't forget Prof. Knuth's advice:
+    "Premature optimization is the root of all evil." (Employ simple algorithms
+    initially moving progressively towards complex ones)
+
+ 2. Code motion.
+    Moving code that does not depend on the continually changing index of a
+    loop out from the loop.
+
+ 3. Loop unrolling (decrease a loop overhead).
+    Increment the loop's index by k (k∈ℤ and k > 1) instead of just one and
+    performing k operations in the body loop.  Add another loop at the end to
+    process all elements that left.
+
+ 4. Instruction parallelism (interleaving and simultaneous).
+    Instead of serially processing elements, performing computations on one by
+    one basis, partition the computation so it can be executed in parallel by
+    superscalar and multithread (SMT) processors.  Another similar technique is
+	 to divide computation of each element into sub-computations that can be
+	 performed in a parallel similar to the way it's done by hardware pipeline,
+	 by interleaving the instructions within the code body so as to give the
+	 opportunity for instructions without dependency to be executed simultaneously.
+
+ 5. Data parallelism (vectorization, SIMD).
+    Vectorized processors (aka Single-Instruction Multiple-Data processors) are
+	 machines with multiple processing elements that are capable of performing the
+	 same operation (i.e. instruction) on multiple data locations simultaneously
+	 and thus are able to exploit data level parallelism.  By packing the data
+	 (e.g. elements) to be processed in a way that is suitable for a vectorized
+	 processor to execute a vectorized instruction on the packed data the software
+	 can process multiple elements in a single operation.
+
+ 6. Loop splitting (parallelism).
+    Same as software pipelining but in loops allotting multiple variables
+    within the loop to hold the intermediate results of each of the partitions.
+
+ 7. Reducing procedure calls.
+    Consider making more work in a function and making code less partitioned
+    to avoid the procedure call overhead associated with calling a function.
+    Though it increases the performance do this only when this overhead
+    constitutes a meaningful percentage of the runtime of the function and when
+    this function is called (very?) often.
+
+ 8. Inlining procedure calls.
+    Avoid the overhead of the function call mechanism (pushing the return address
+    to stack, setting up a new stack frame for the callee, restoring the old
+    stack frame of the caller, branching to the callee, branching to the caller,
+    and yada yada yada, you get the picture...)
+
+ 9. Eliminating memory references (maximizing CPU's registers utilization).
+    Use more of the CPU's registers for holding temporary and local variables,
+    disposing each as soon as it's becoming stale, thus making more registers
+    available quickly as the code progresses.  Use the stack (and other RAM-based
+    backing store) mostly for accessing variables that do not need to be
+    referenced often.
+
+10. Memozation.
+    Instead of recomputing data (by calling a function and executing an
+    algorithm) that does not change with each call of the function consider
+    storing it in a CPU register (if size allows) or in RAM.
+
+11. Blocking.
+    Alter the structure and layout of a given data to increase spatial locality
+    so that more of it could be held in the CPU cache lines instead of being
+    spilled to RAM (or external caches).  In case of a struct, it may be beneficial
+    to keep the parts of the structure, that are accessed together, next to each other
+    in memory which may lead to improved locality and thus better cache performance.
+
+12. Implement a function to be re-entrant.  Re-entrancy means that the function can
+    be either interrupted in the middle of its execution and then be called again
+    (re-entered) safely and with no inconsistencies, or be issued concurrently in
+    another execution context while other instance of it is still in progress.
+
+13. Transactional memory operations (instead of locking)
+    Each access to a region of memory that is shared among multiple threads
+    is encapsulated in an atomic manner.  A thread that needs access to a
+    shared memory is beginning a memory transaction.  Within the transaction
+    the thread does not need to lock anything but performs all of its
+    computations treating the memory as it was at time the transaction first
+    started.  After writing the results back it finally commits the
+    transaction.  In case the shared memory was indeed left unmodified the
+    results are simply written back to memory.  In the case the shared memory
+    was altered the thread's results are simply discarded and the thread can
+    retry the transaction until it succeed.  Case in study is the PowerPC's LL/SC
+    (load-link store-conditional) instruction that implements this transactional
+    memory behaviour.  MIPS and ARM architectures also have this instruction.
+    Other primitives that can be used is compare-and-swap (CAS) such as Intel's
+	 CMPXCHG (compare-and-exchange) that atomically compares a location against an
+	 expected value and modify the location with a newer value if and only if the
+	 location was indeed matched the expected value. Please note that CAS universal
+	 primitives are prone to the "ABA" problem.
+
+14. Speculative execution (instead of waiting).
+    The thread continues executing instead of waiting to a dependency for
+    data it needs.  If it turns out that the data was up-to-date at the time
+    the thread finishes its processing the computation is simply committed.
+    (This has the tremendous benefit of a processing boosting: The computation
+    has been completed before its dependency has been delivered!)  If, on the
+    other hand, it turns out the data was stale the computation is simply
+    discarded and the thread executes the computation process again.
+
+15. Utilize tail-call elimination technique (leaf calls).
+    A tail call is a procedure call performed as the final operation by the
+    calling procedure (meaning that control is not returned back to the calling
+    procedure) and so can be implemented by direct transfer of control to the
+    callee subroutine and thus without setting up a new stack frame for the
+    callee subroutine: The stack frame of the caller procedure is not needed
+    anymore and can be reused by the callee subroutine and hence the call can
+    then be implemented by the compiler as a simple jump instruction.
+    NOTE: This technique can also turn recursive calls into an iterative loop if
+    done carefully.
+
+16. Increase locality of the instruction stream.
+    Code block that is conditionally executed by an expression that is far more
+    often leads to one result than the other should be remained linear in
+    respect to the previous code block, i.e. be kept near it.  This technique
+    increases the efficiency of instruction prefetching and the L1i cache.
+    This can be accomplished by compiler optimization intrinics such as GCC's
+    `__builtin_expect' intrinic.
+
+                       /------------------------|
+    .------------------|-----------------------\_/-----------------------.
+    |  Block A   | CND |  Block B (infrequent)  |   Block C (frequent)   |
+    .---------------------------------------------------------------------
+
+    \_____________________________ Non-Linear ___________________________/
+                                       ||
+                                       \/
+                       /------------------------------------|
+    .------------------|-----------------------------------\_/-----------.
+    |  Block A   | CND |  Block C (frequent)  |   Block B (infrequent)   |
+    .---------------------------------------------------------------------
+
+    \_________________ Linear ________________/
+
+
+17. Increase efficiency of instruction prefetch by aligning
+      a. Functions
+      b. Code blocks that are only reachable by jumps
+      c. If possible, beginning of loops
+    to cache line size.
+    (Compiler flags can be used to instruct the compiler to align functions
+    to a certain boundary. For example GCC's `-falign-functions=N' where N
+    is the power-of-two boundary.  Code blocks which are not reached
+    sequentially can be aligned by `-falign-jumps=N' and loop header can be
+    aligned with `-falign-loops=N'.)
+
+18. Align struct to a cache line.
+    Alignment of a struct to a cache line will make more elements (fields) of
+    the struct present in a cache line.
+
+19. Bypassing the cache hierarchy (non-temporal load and store).
+    In case piece of data is only accessed once (such at initialization time,
+    e.g. with memset) it is sometimes useful to bypass the cache hierarchy
+    and write directly to the main memory as to not pollute the caches with
+    data that will not be accessed in the near future and prevent cached data,
+    that is probably frequently accessed, from being evicted in favor of the
+    data just touched. Instructions such as x86's movnt can be used for this.
+
+20. Optimize TLB utilization.
+      a. Reduce the number of pages allocated for an executional unit (e.g.
+         process or a thread).
+      b. Distribute the pages of an executional unit (e.g. process or a thread)
+         over a uniform address space by decreasing the address ranges used in
+         the process's or thread's virtual address space.
+    For example, on x86-32 this can be achieved by minimizing the number of
+    page directories (PGD) used in the mapping of a process or a thread.
+
+ ______________________________________________________________________________
+
+Y.A.

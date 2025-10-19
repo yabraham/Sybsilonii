@@ -1,0 +1,39 @@
+The Stack Frame Organization of PowerPC-64bit ABI
+-------------------------------------------------------------------------------------------
+
+In addition to the registers, each function may have a stack frame on the runtime stack.
+This stack grows downward from high addresses. The following figure shows the stack frame
+organization. SP in the figure denotes the stack pointer (general purpose register r1) of
+the called function after it has executed code establishing its stack frame.
+
+           ____________________________________________________  High Address
+          | -> Back chain                                     |
+          |---------------------------------------------------|
+          |    Floating point register save area              |
+          |---------------------------------------------------|
+          |    General register save area                     |
+          |---------------------------------------------------|
+          |    VRSAVE save word (32-bits)                     |
+          |---------------------------------------------------|
+          |    Alignment padding (4 or 12 bytes)              |
+          |---------------------------------------------------|
+          |    Vector register save area (quadword aligned)   |
+          |---------------------------------------------------|
+          |    Local variable space                           |
+          |---------------------------------------------------|
+          |    Parameter save area    (SP + 48)               |
+          |---------------------------------------------------|
+          |    TOC save area          (SP + 40)               |
+          |---------------------------------------------------|
+          |    link editor doubleword (SP + 32)               |
+          |---------------------------------------------------|
+          |    compiler doubleword    (SP + 24)               |
+          |---------------------------------------------------|
+          |    LR save area           (SP + 16)               |
+          |---------------------------------------------------|
+          |    CR save area           (SP + 8)                |
+          |---------------------------------------------------|
+ SP --->  |  Back chain             (SP + 0)                  |
+          |___________________________________________________|
+                                                                 Low Address
+

@@ -1,0 +1,47 @@
+#############################################################################
+# Machine general purpose registers of the i386/x86-64 architecture
+#############################################################################
+
+Machine registers for x86-64 architecture -
+
+Register  Purpose            Volatility                Low order bits
+---------------------------------------------------------------------------
+%rax      Return value       Volatile (caller-saved)   %eax   %ax    %al
+%rdi      1st argument       Volatile (caller-saved)   %edi   %di    %dil
+%rsi      2nd argument       Volatile (caller-saved)   %esi   %si    %sil
+%rdx      3rd argument       Volatile (caller-saved)   %edx   %dx    %dl
+%rcx      4th argument       Volatile (caller-saved)   %ecx   %cx    %cl
+%rsp      Stack pointer      Preserved (callee-saved)  %esp   %sp    %spl
+%rbp      Stack frame        Preserved (callee-saved)  %ebp   %bp    %bpl
+%rbx      Local variable     Preserved (callee-saved)  %ebx   %bx    %bl
+%r8       5th argument       Volatile (caller-saved)   %r8d   %r8w   %r8b
+%r9       6th argument       Volatile (caller-saved)   %r9d   %r9w   %r9b
+%r10      Local variable     Volatile (caller-saved)   %r10d  %r10w  %r10b
+%r11      Local variable     Volatile (caller-saved)   %r11d  %r11w  %r11b
+%r12      Local variable     Preserved (callee-saved)  %r12d  %r12w  %r12b
+%r13      Local variable     Preserved (callee-saved)  %r13d  %r13w  %r13b
+%r14      Local variable     Preserved (callee-saved)  %r14d  %r14w  %r14b
+%r15      Local variable     Preserved (callee-saved)  %r15d  %r15w  %r15b
+%rip      Instruction pointer
+%rflags   Status/condition code bits
+
+Machine registers for x86-32 architecture -
+
+Register  Purpose            Volatility                Low order bits
+------------------------------------------------------------------------
+%eax      Return value       Volatile (caller-saved)   %ax    %al
+%edi      1st argument       Volatile (caller-saved)   %di    %dil
+%esi      2nd argument       Volatile (caller-saved)   %si    %sil
+%edx      3rd argument       Volatile (caller-saved)   %dx    %dl
+%ecx      4th argument       Volatile (caller-saved)   %cx    %cl
+%esp      Stack pointer      Preserved (callee-saved)  %sp    %spl
+%ebp      Local variable     Preserved (callee-saved)  %bp    %bpl
+%ebx      Local variable     Preserved (callee-saved)  %bx    %bl
+%eip      Instruction pointer
+%eflags   Status/condition code bits
+
+%eip      Instruction pointer
+%eflags   Status/condition code bits
+
+(Caller-saved register is also known as volatile register,
+ Callee-saved register is also known as preserved register)

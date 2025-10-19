@@ -1,0 +1,10 @@
+.if !defined(__${.PARSEDIR:tA}/${.PARSEFILE}__)
+__${.PARSEDIR:tA}/${.PARSEFILE}__ = 1
+
+.PHONY: all
+all:
+	${Q}${.MAKE} ${.CMDLINEFLAGS} -C ${BASEDIR}/host-tools prepare-environment
+	${Q}${.MAKE} ${.CMDLINEFLAGS} -C ${BASEDIR}/host-tools
+
+.endif # __${.PARSEDIR:tA}/${.PARSEFILE}__ = 1
+### Sof (EOF) ######################################################################################

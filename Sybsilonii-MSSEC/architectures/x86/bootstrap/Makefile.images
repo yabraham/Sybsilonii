@@ -1,0 +1,66 @@
+.NOTPARALLEL:
+
+ARCH = i386
+
+BASEDIR = ${.CURDIR}/../../..
+.include "${BASEDIR}/makedefs/config.mk"
+
+.if defined(CONFIG_BOOTSTRAP_UEFI) && "${CONFIG_BOOTSTRAP_UEFI}" == "yes"
+SUBDIRS += UEFI
+.endif
+.if defined(CONFIG_BOOTSTRAP_PXEBOOT) && "${CONFIG_BOOTSTRAP_PXEBOOT}" == "yes"
+SUBDIRS += PXE
+.endif
+
+.include "${BASEDIR}/makedefs/subdir.mk"
+
+locals_deps = ${O}/Sybsilonii.MBR.bootimg
+locals_deps += ${O}/Sybsilonii.GPT.bootimg
+locals_deps += ${O}/Sybsilonii.ISO9660.bootimg
+
+locals: ${locals_deps}
+
+COMMON_OBJS =																																										\
+		${system-image-objfile} ${OBJS}																																		\
+		${O}/header.o ${O}/BIOS_services_realmode.o ${O}/BIOS_services_protected_mode.o ${O}/realmode_boot.o ${O}/protected_mode_boot.o		\
+		${O}/boot_realmode_init.o ${O}/boot_protected_mode_init.o ${O}/crc64chksum.o ${O}/sys_image_crc64chksum.o ${O}/debug_IDT.o				\
+		${O}/UART_serial_comm.o ${O}/exceptions.o																															\
+		${O}/debug/ioport.o ${O}/debug/string.o ${O}/debug/printf.o ${O}/debug/console.o ${O}/debug/video.o											\
+		${O}/debug/contexts.o ${O}/debug/assert.o
+
+${O}/boot.lds: boot.lds
+.call preprocess-linker-script ${.ALLSRC},${.TARGET}
+
+.if defined(CONFIG_BOOTSTRAP_SUPPORT_APM) && "${CONFIG_BOOTSTRAP_SUPPORT_APM}" == yes"
+COMMON_OBJS += APM.o
+.endif # CONFIG_BOOTSTRAP_SUPPORT_APM
+
+${O}/Sybsilonii.MBR.elf: ${COMMON_OBJS} ${O}/eMBRyo.o ${O}/boot.lds
+.call link-objects-file-explicit ${COMMON_OBJS} ${O}/eMBRyo.o,${.TARGET},${O}/boot.lds,${CONFIG_BOOTSTRAP_START_PHYSADDR},gen-map
+
+${O}/Sybsilonii.GPT.elf: ${COMMON_OBJS} ${O}/GPTo.o ${O}/boot.lds
+.call link-objects-file-explicit ${COMMON_OBJS} ${O}/GPTo.o,${.TARGET},${O}/boot.lds,${CONFIG_BOOTSTRAP_START_PHYSADDR},gen-map
+
+${O}/Sybsilonii.ISO9660.elf: ${COMMON_OBJS} ${O}/ISO9660.o ${O}/boot.lds
+.call link-objects-file-explicit ${COMMON_OBJS} ${O}/ISO9660.o,${.TARGET},${O}/boot.lds,${CONFIG_BOOTSTRAP_START_PHYSADDR},gen-map
+
+${O}/Sybsilonii.MBR.bootimg: ${O}/Sybsilonii.MBR.elf
+.call generate-boot-file ${.TARGET},${.OODATE}
+.call generate-flash-files ${.TARGET},${.OODATE}
+
+.PHONY: Sybsilonii.MBR.bootimg
+Sybsilonii.MBR.bootimg: ${O}/Sybsilonii.MBR.bootimg
+
+${O}/Sybsilonii.GPT.bootimg: ${O}/Sybsilonii.GPT.elf
+.call generate-boot-file ${.TARGET},${.OODATE}
+.call generate-flash-files ${.TARGET},${.OODATE}
+
+.PHONY: Sybsilonii.GPT.bootimg
+Sybsilonii.GPT.bootimg: ${O}/Sybsilonii.GPT.bootimg
+
+${O}/Sybsilonii.ISO9660.bootimg: ${O}/Sybsilonii.ISO9660.elf
+.call generate-boot-file ${.TARGET},${.OODATE}
+.call generate-flash-files ${.TARGET},${.OODATE}
+
+.PHONY: Sybsilonii.ISO9660.bootimg
+Sybsilonii.ISO9660.bootimg: ${O}/Sybsilonii.ISO9660.bootimg

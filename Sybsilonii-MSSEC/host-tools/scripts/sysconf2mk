@@ -1,0 +1,88 @@
+#! /bin/sh
+
+this_filepath="$0"							&& readonly this_filepath
+this_filedir="${this_filepath%/*}"		&& readonly this_filedir
+this_filename="${this_filepath##*/}"	&& readonly this_filename
+
+if test $# -le 5 -o "$1" = "-h" -o "$1" = "--help"
+then
+	>&2 echo "$this_filename: ERROR: Usage: $this_filename <srcdir> <basedir> <makefile> <arch> <cpu> <toolchain> [file1 .. filen]"
+	exit 100
+fi
+
+skip_implicit_conf_files=0
+if test "$1" = "-s" -o "$1" = "--system"
+then
+	skip_implicit_conf_files=1
+	shift
+fi
+
+srcdir=${1:-"$this_filedir/.."}
+basedir=${2:-"$this_filedir/.."}
+output_file=$3
+arch=$4
+cpu=$5
+toolchain=$6
+
+. ${this_filedir}/functions
+
+shift 6
+
+if test "$arch" = "-"
+then
+	>&2 echo "$this_filename: ERROR: The target architecture must be specified."
+	exit 100
+fi
+
+ensure_file_not_exist $output_file
+check_basedir_access $basedir
+check_valid_arch $srcdir $arch
+
+if test "$cpu" != "-"
+then
+	check_valid_cpu $basedir $arch $cpu
+fi
+
+if test -r ${srcdir}/configurations/header.mk
+then
+	cat ${srcdir}/configurations/header.mk | \
+		sed 's/FILE NAME HERE /system_configuration.mk   /' | \
+		sed 's/BRIEF DESCRIPTION OF FILE HERE                                           /System-wide Configuration and parameters header (AUTOMATICALLY GENERATED)/' | \
+		sed 's/SUBSYSTEM_FILENAME/SYSTEM_CONFIGURATION/g' \
+	> $output_file
+fi
+
+if test $skip_implicit_conf_files -eq 1
+then
+	cat $*
+else
+	${basedir}/host-tools/scripts/combine-tree-config-files $srcdir $basedir $arch $cpu $toolchain $*
+fi | \
+	grep -Ev '^[[:space:]]\+#*$' | \
+	awk -f ${basedir}/host-tools/scripts/tag-sysconf-sections.awk | \
+	LC_ALL=C sort -s -n -k1 | \
+	sed 's/[[:digit:]]*[[:space:]]*//' | \
+	grep -Ev 'disable[[:space:]][[:space:]]*' | \
+	sed 's/^[Ss][Ee][Cc][Tt][Ii][Oo][Nn][[:space:]]\+[^"]*"\?\([^"]*\)"\?/ \
+### _______________________________________________________________________ \
+### \1 \
+########################################################################### \
+/' | \
+	sed 's/^\([^#[:space:]]\+\)[[:space:]]\+[Ee][Nn][Aa][Bb][Ll][Ee]\([^#]*\)/\1 \2 yes/' | \
+	sed 's/^\([^#[:space:]]\+\)[[:space:]]\+[Mm][Oo][Dd][Uu][Ll][Ee]\([^#]*\)/\1 \2 kmod/' | \
+	sed 's/^\([^#[:space:]]\+\)[[:space:]]\+[Oo][Pp][Tt][Ii][Oo][Nn]/\1/' | \
+	sed 's/^\([^#[:space:]]\+\)[[:space:]]\+architecture[[:space:]]\+\(.*\)/\1 ARCHITECTURE \2/' | \
+	sed 's/^\([^#[:space:]]\+\)[[:space:]]\+processor[[:space:]]\+\(.*\)/\1 PROCESSOR \2/' | \
+	sed 's/^\([^#[:space:]]\+\)[[:space:]]\+platform[[:space:]]\+\(.*\)/\1 PLATFORM \2/' | \
+	sed 's/^\([^#[:space:]]\+\)[[:space:]]\+toolchain[[:space:]]\+\(.*\)/\1 TOOLCHAIN \2/' | \
+	sed 's/^\([^#[:space:]]\+\)[[:space:]]\+subsystem[[:space:]]\+\(.*\)/\1 SUBSYSTEM \2/' | \
+	sed 's/^\([^#[:space:]]\+\)[[:space:]]\+\([^[:space:]]*\)/CONFIG_\1_\2 = /' | \
+	sed 's/^\(CONFIG.*\):=[[:space:]]*\(\(#.*\)\|$\)/\1 = \2/' | \
+	sed 's/[[:space:]][[:space:]]\+/ /' | \
+	sed 's/[[:space:]][[:space:]]#\+/ #/' \
+>> $output_file
+
+echo >> $output_file
+echo '### EOF #######################################################################################' >> $output_file
+
+exit 0

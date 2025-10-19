@@ -1,0 +1,15 @@
+.if !defined(__${.PARSEDIR:tA}/${.PARSEFILE}__)
+__${.PARSEDIR:tA}/${.PARSEFILE}__ = 1
+
+.include "${BASEDIR}/makedefs/config.mk"
+.include "${BASEDIR}/makedefs/recipes.mk"
+.include "${BASEDIR}/makedefs/architecture.mk"
+
+${O}/modules.asm:
+	@echo ${PROMPT_LINE_PREFIX}"${RST} ${GREEN}Collecting all builtin kernel modules in the subdirectory ${COMPILE_LEGEND_M}${GREEN}‘${FNCOLOR}${SUBDIR_NAME}${GREEN}’${COMPILE_LEGEND_T}${RST}${PROMPT_LINE_SUFFIX} "
+	${Q}for _subdir in ${SUBDIRS}; do																																\
+		${.MAKE} ${.CMDLINEFLAGS} -C $${_subdir} MASTER_EMBEDDED_KMODULES_FILE=${MASTER_EMBEDDED_KMODULES_FILE} add_subdir_kmodule &	\
+	done; wait
+
+.endif # __${.PARSEDIR:tA}/${.PARSEFILE}__ = 1
+### Sof (EOF) ######################################################################################

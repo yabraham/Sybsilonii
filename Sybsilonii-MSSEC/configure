@@ -1,0 +1,66 @@
+#! /bin/sh
+
+print_help()
+{
+	echo "Prepare a Sybsilonii buildspace for a specific architecture or platform."
+	echo "Usage: configure <BUILDSPACE-DIRECTORY> <ARCH>|<PLATFORM> [TOOLCHAIN]"
+}
+
+
+case $@ in
+
+-h|--help)
+	print_help
+	exit 0
+	;;
+
+esac
+
+if test -z "$1"
+then
+	print_help
+	exit 1
+fi
+
+realpath . > /dev/null 2>&1 && realpath=realpath || realpath=echo
+
+OUTPUT_DIR="O=$1"
+
+if ! test -z "$2"
+then
+	if ! test "$2" = "-"; then
+		ARCH="ARCH=$2"
+	fi
+fi
+
+if ! test -z "$3"
+then
+	if ! test "$3" = "-";then 
+		CPU="CPU=$3"
+	fi
+fi
+
+if ! test -z "$4"
+then
+	if ! test "$4" = "-"; then
+		TOOLCHAIN="TOOLCHAIN=$4"
+	fi
+fi
+
+make $OUTPUT_DIR $ARCH $CPU $TOOLCHAIN config
+status_code=$?
+
+CMDLINE="make"
+test -n "$OUTPUT_DIR" && CMDLINE="$CMDLINE $OUTPUT_DIR"
+test -n "$ARCH" && CMDLINE="$CMDLINE $ARCH"
+test -n "$CPU" && CMDLINE="$CMDLINE $CPU"
+test -n "$PLATFORM" && CMDLINE="$CMDLINE $PLATFORM"
+test -n "$TOOLCHAIN" && CMDLINE="$CMDLINE $TOOLCHAIN"
+
+if test $status_code -eq 0
+then
+	echo "DONE: The buildspace in '`$realpath $1`' has been configured and ready for build."
+	echo "Execute \`$CMDLINE' in the codebase directory to start building into $1."
+fi
+
+exit $status_code

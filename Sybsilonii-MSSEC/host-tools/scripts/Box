@@ -1,0 +1,17 @@
+#! /bin/sh
+
+SCRIPT_NAME="`basename $0`"
+BACKUP_SOURCE=/home/yabraham/Backup/Sybsilonii-MSSEC-0.1.tar.gz
+BACKUP_TARGET="/`basename ${BACKUP_SOURCE}`"
+BACKUPSCR_CONFFILE="configurations/scripts/backmeup.conf"
+AUTHORIZATION_KEY="5cnazk2cu0eji7jw46lo8n505e6clxnv"
+
+if ! test -r ${BACKUP_SOURCE}; then
+	echo "${SCRIPT_NAME}: ERROR: Could not read the backup file '$BACKUP_SOURCE'."
+	exit 10
+fi
+
+echo "Uploading backup file: ${BACKUP_SOURCE} to Box..."
+
+echo curl -X POST https://upload.box.com/api/2.0/files/content -H "Authorization: Bearer ${AUTHORIZATION_KEY}" -H "Content-Type: multipart/form-data" -F attributes='{"name":"'${BACKUP_TARGET}'", "parent":{"id":"11446498"}}' -F file=@${BACKUP_SOURCE}
+curl -X POST https://upload.box.com/api/2.0/files/content -H "Authorization: Bearer ${AUTHORIZATION_KEY}" -H "Content-Type: multipart/form-data" -F attributes='{"name":"'${BACKUP_TARGET}'", "parent":{"id":"11446498"}}' -F file=@${BACKUP_SOURCE}

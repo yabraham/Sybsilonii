@@ -1,0 +1,3 @@
+DRIVER TEMPLATE --
+  This directory can be cloned, as a whole or partially, as a starting point for
+  new kernel driver module.

@@ -1,0 +1,58 @@
+The IBM Flexible Support Interface (FSI) bus device driver.
+FSI is a high fan out serial bus consisting of a clock and a serial data line capable of running at speeds up to 166 MHz.
+
+The FSI terminology:
+
+ * Master
+    Controller of the FSI bus.  Only the master is allowed to control the
+    clock line and is the initiator of all transactions on a bus.
+
+ * Slave
+    The receiver or target of a master initiated transaction.  The slave
+    cannot initiate communications on a bus and must respond to any
+    master requests for data.
+
+ * CFAM
+    Stands for Common Field replaceable unit Access Macro.  A CFAM is an
+    ASIC residing in any device requiring FSI communications. CFAMs
+    consist of an array of hardware 'engines' used for various purposes.
+    I2C masters, UARTs, General Purpose IO hardware are common types of
+    these engines.
+
+ * Configuration Space / Table
+    A table contained at the beginning of each CFAM address space.
+    This table lists information such as the CFAM's ID, which engine types
+    and versions it has available, as well as its addressing range.
+
+ * Link
+    The combination of a serial clock and data line constituting one
+    FSI communications element. For each link there is a master on one
+    end and a CFAM/slave on the other end.
+
+ * Engine
+    A self contained hardware function found within a CFAM.  Examples
+    include I2C masters, UARTs, GPIOs, etc...
+
+ * Client
+    A device driver requiring access to its hardware via an FSI bus.
+    For example an I2C client would be a device driver requiring
+    access to an I2C master engine on a remote CFAM accessible via
+    an FSI link.  Clients register with the FSI bus and will receive
+    notifications of bus state changes as well as hot plug events related
+    to engines of interest to them.
+
+ * Build Up
+    The process scanning a bus and creating a data structure representation
+    of all devices discovered in a tree.  A tree in this context is a
+    series of links and devices connected to those links.
+
+ * Hub / Hub master
+    Provides extension to the existing primary FSI master.  Allows for
+    several chained FSI links in series to a target device thus increasing
+    potential fan out.
+
+ * Cascaded master
+    A subset of functionality of the  hub master.  Cascaded masters can
+    access only a limited address range compared to hub masters.  This was
+    the first generation implementation, essentially, of hub type function.
+

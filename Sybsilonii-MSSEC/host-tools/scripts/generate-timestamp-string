@@ -1,0 +1,35 @@
+#! /bin/sh
+
+########################################################################################################
+## stampbuild - Generate timestamp for current build of Sybsilonii.                                   ##
+## Written by Abraham Yaniv <yaniv_abraham@yahoo.com>                                                 ##
+########################################################################################################
+
+SCRIPT_NAME="`basename $0`"
+BASEDIR="`dirname $0`/.."
+
+if test $# -le 1
+then
+			echo "Usage: ${SCRIPT_NAME} <date-format> <build-seq#>"
+			exit 1
+fi
+
+date_format=$1
+build_seqnum=$2
+
+DATE=`date "${date_format}"`
+DATE=`echo ${DATE}`
+
+BUILD_SEQNUM=$build_seqnum
+BUILD_SEQNUM=`echo ${BUILD_SEQNUM}`
+
+echo "#if !defined __SYBSILONII_SYS_TIMESTAMP_H__"
+echo "#define ____SYBSILONII_SYS_TIMESTAMP_H__"
+echo
+echo "#define __SYBSILONII_BUILD_DATE__		\"${DATE}\""
+echo "#define __SYBSILONII_BUILD_SEQNUM__		${BUILD_SEQNUM}"
+echo
+echo "/* ___________________________________________________________________________________________________ */"
+echo "#endif /* __SYBSILONII_SYS_TIMESTAMP_H__ */"
+
+exit 0

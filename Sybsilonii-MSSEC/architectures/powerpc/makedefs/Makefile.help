@@ -1,0 +1,20 @@
+help:
+	@echo
+	@echo "##########################################################################################################"
+	@echo "   The Sybsilonii Management Software System for Embedded Computers (MSSEC) Makefile"
+	@echo " . Makefile for building Sybsilonii for the IBM/Motorola PowerPC 32/64bit architecture"
+	@echo "##########################################################################################################"
+	@echo
+	@echo " Usage is as follows:"
+	@echo
+	@echo " Information Targets:"
+	@echo "----------------------------------------------------------------------------------------------------"
+	@echo "   maintainers   -  Show the maintainers' names and emails."
+	@echo "   contributors  -  Show the contributors' names and emails."
+	@echo
+	@echo " Special Targets:"
+	@echo "----------------------------------------------------------------------------------------------------"
+	@echo "   build-bootloader         -  Build the bootloader for \$$ARCH at \$$O (or output/boot/$(ARCH))."
+	@echo "   build-firmwares          -  Build firmwares for \$$ARCH at \$$O (or output/firmwares/$(ARCH))."
+	@echo
+

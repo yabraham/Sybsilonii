@@ -1,0 +1,41 @@
+
+ ###################################################################################################
+ ##                                                                                               ##
+ ##             _.: Sybsilonii- Management Software System for Embedded Computers :._             ##
+ ##  ___________________________________________________________________________________________  ##
+ ##                                                                                               ##
+ ##  Subdirectory Makefile template.                                                              ##
+ ##                                                                                               ##
+ ##  This file was typeset in UTF-8 Unicode (ISO10646) character set with tabstop set to 3.       ##
+ ##  Please refer to the LICENSE file in the top-level directory for license information.         ##
+ ##                                                                                               ##
+ ###################################################################################################
+
+SRCS = \
+	file_1.c			\
+	file_2.c:(CONFIG_)SYSTEM_FEATURE_X			\
+	file_3.c:(CONFIG_)SYSTEM_FEATURE_Y			\
+		.				\
+		.				\
+		.				\
+	file_n.c
+
+SUBDIRS = \
+	subdir_1/		\
+	subdir_2/		\
+		.				\
+		.				\
+		.				\
+	subdir_n/
+
+
+BINS = \
+	applic_1			\
+	applic_2			\
+		.				\
+		.				\
+		.				\
+	applic_n
+
+BASEDIR=$(abspath $(CURDIR)/../../..)
+include $(BASEDIR)/makedefs/subdir.mk

@@ -1,0 +1,10 @@
+Performance Optimization with Enhanced RISC Performance Computing (PowerPC) architecture support codebase.
+Designed by the AIM alliance - Apple, IBM and Motorola.
+
+The code for the architecture follows the PowerPC Architecture and Execution Environment as
+specified and described in the official PowerPC documents and manuals:
+
+"The Programming Environments For 32-Bit Microprocessors" by IBM and Motorola,
+  Book   I -- "PowerPC User Instruction Set Architecture",
+  Book  II -- "PowerPC Virtual Environment Architecture",
+  Book III -- "PowerPC Operating Environment Architecture"

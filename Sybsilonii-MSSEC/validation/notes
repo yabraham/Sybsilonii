@@ -1,0 +1,2 @@
+cat after_initial_release.txt | cut -d, -f2 | cut -d= -f2 | awk 'BEGIN { nr_pages = 0; } {nr_pages += lshift(1, $1); } END { print nr_pages; }'
+cat after_release.txt | cut -d, -f2 | cut -d= -f2 | awk 'BEGIN { nr_pages = 0; } {nr_pages += lshift(1, $1); } END { print nr_pages; }'

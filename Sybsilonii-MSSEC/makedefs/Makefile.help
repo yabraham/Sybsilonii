@@ -1,0 +1,173 @@
+
+ ###################################################################################################
+ ##                                                                                               ##
+ ##             _.: Sybsilonii- Management Software System for Embedded Computers :._             ##
+ ##  ___________________________________________________________________________________________  ##
+ ##                                                                                               ##
+ ##   Help Makefile for getting brief help on building Sybsilonii.                                ##
+ ##                                                                                               ##
+ ##  This file was typeset in ASCII (ANSI3.4-1968) character set with tabstop set to 3.           ##
+ ##  Please refer to the LICENSE file in the top-level directory for license information.         ##
+ ##                                                                                               ##
+ ###################################################################################################
+ ##                                                                                               ##
+ ##   ▄▄▄▄▄▄▄ ▄▄   ▄▄ ▄▄▄▄▄▄▄ ▄▄▄▄▄▄▄ ▄▄▄ ▄▄▄     ▄▄▄▄▄▄▄ ▄▄    ▄ ▄▄▄ ▄▄▄     ▄▄▄ ▄▄▄ ▄▄▄▄▄▄▄ ▄▄▄▄▄▄▄ ▄▄▄▄▄▄▄ ▄▄▄▄▄▄▄
+ ##  █       █  █ █  █  ▄    █       █   █   █   █       █  █  █ █   █   █   █  █ █  █       █       █       █       █
+ ##  █  ▄▄▄▄▄█  █▄█  █ █▄█   █  ▄▄▄▄▄█   █   █   █   ▄   █   █▄█ █   █   █   █   █   █  ▄▄▄▄▄█  ▄▄▄▄▄█    ▄▄▄█       █
+ ##  █ █▄▄▄▄▄█       █       █ █▄▄▄▄▄█   █   █   █  █ █  █       █   █   █ - █       █ █▄▄▄▄▄█ █▄▄▄▄▄█   █▄▄▄█     ▄▄█
+ ##  █▄▄▄▄▄  █▄     ▄█  ▄   ██▄▄▄▄▄  █   █   █▄▄▄█  █▄█  █  ▄    █   █   █ - █   ▄   █▄▄▄▄▄  █▄▄▄▄▄  █    ▄▄▄█    █
+ ##   ▄▄▄▄▄█ █ █   █ █ █▄█   █▄▄▄▄▄█ █   █       █       █ █ █   █   █   █   █  █ █  ▄▄▄▄▄█  █▄▄▄▄▄█ █   █▄▄▄█    █▄▄
+ ##  █▄▄▄▄▄▄▄█ █▄▄▄█ █▄▄▄▄▄▄▄█▄▄▄▄▄▄▄█▄▄▄█▄▄▄▄▄▄▄█▄▄▄▄▄▄▄█▄█  █▄▄█▄▄▄█▄▄▄█   █▄▄█ █▄▄█▄▄▄▄▄▄▄█▄▄▄▄▄▄▄█▄▄▄▄▄▄▄█▄▄▄▄▄▄▄█
+ ##                                                                                               ##
+ ###################################################################################################
+
+.if !defined(__${.PARSEDIR:tA}/${.PARSEFILE}__)
+__${.PARSEDIR:tA}/${.PARSEFILE}__ = 1
+
+.NOTPARALLEL:
+
+BASEDIR ?= ${.CURDIR}
+
+.include "${BASEDIR}/makedefs/console.mk"
+VERSION != cat ${BASEDIR}/VERSION 2>/dev/null
+
+.PHONY: help
+help:
+	@echo
+	@echo "   _______       __    _____ __ __             __ __                 "
+	@echo "  |    ___|__ __|  |__|   __(__)  |_____ _____(__)__)                "
+	@echo "  |___    |  |  |  _  |__   |  |  |  _  |     |  |  | - MSSEC        "
+	@echo "  |_______|___  |_____|_____|__|__|_____|__|__|__|__|                "
+	@echo "          (_____| Management Software System for Embedded Computers  "
+	@echo
+	@echo "  Sybsilonii-MSSEC operating system version ${VERSION}. Copyright © by Yaniv.Abraham at yahoo.com  "
+	@echo
+	@echo "###########################################################################################################"
+	@echo "##           Makefile for building Sybsilonii-MSSEC for various architectures and platforms.             ##"
+	@echo "###########################################################################################################"
+	@echo
+	@echo " Usage is as follows: (‘\$$’ denotes the shell prompt)"
+	@echo
+	@echo "${RST} \$$ ${BWHITE}${.MAKE:T} ARCH=<ARCH> [PLATFORM=<PLATFORM>] [CPU=<CPU>] O=<OUTDIR> [-j [n]] [-C subdir] [param1=value1] ... [paramN=valueN] [target]"
+	@echo
+	@echo "${YELLOW} Configuration parameters: (the values right before the asterisk (${GREEN}*${YELLOW}) are the default ones)"
+	@echo "${YELLOW}-------------------------------------------------------------------------------------------------------------------------${RST}"
+	@echo " ${GREEN} O=${DGREEN}dir ${RST}       -  The output directory where all build objects and other generated files go to (default is \$$PWD/O)."
+	@echo " ${GREEN} Q=${DGREEN}0|1* ${RST}      -  Toggle between quiet (1) and verbose (0) building prints output."
+	@echo " ${GREEN} V=${DGREEN}0|1*|2 ${RST}    -  Print command errors (stderr) output (1), discard them (0), or be verbose (2)."
+	@echo " ${GREEN} Z=${DGREEN}0|N ${RST}       -  Enable compiler optimizations and set it to level <N> (default optimization is the highest available)."
+	@echo " ${GREEN} A=${DGREEN}n*|y ${RST}      -  Produce analysis files during compilation useful for compiliation, linking and code debugging."
+	@echo " ${GREEN} C=${DGREEN}0*|1|F ${RST}    -  Enable static code analyzing during compilation (1), disable (0) or writing reports to files (F)."
+	@echo " ${GREEN} D=${DGREEN}dir ${RST}       -  Override the default dependecies directory to @dir (if @dir is absolute it will consolidate all)."
+	@echo " ${GREEN} P=${DGREEN}0|1*|2 ${RST}    -  Produce colorful prints only when printed to the terminal (1), always (2) or never (0)."
+	@echo " ${GREEN} DESTDIR=${DGREEN}dir ${RST} -  The directory where final binaries such as the kernel and modules go to (default is \$$O/distribution)."
+	@echo
+	@echo "${YELLOW} Compiled object tweakings: (the values right before the asterisk (${GREEN}*${YELLOW}) are the default ones)${RST}"
+	@echo "${YELLOW}-------------------------------------------------------------------------------------------------------------------------${RST}"
+	@echo " ${GREEN} DEBUG=${DGREEN}n*|y ${RST}          -  Compile with debugging capabilities (usually this means to include debugging symbols)."
+	@echo " ${GREEN} DEBUG_VERBOSE=${DGREEN}n*|y ${RST}  -  Compile with more debugging capabilities and more debugging output to console."
+	@echo " ${GREEN} FUNCTION_TRACE=${DGREEN}n*|y ${RST} -  Compile with debugging capabilities (usually this means to include debugging symbols)."
+	@echo " ${GREEN} PROF=${DGREEN}n*|y ${RST}           -  Compile with performance profiling instrumentation capabilities."
+	@echo " ${GREEN} STANDALONE=${DGREEN}n*|y ${RST}     -  Build capable modules as standalone applications (runnable executables)."
+	@echo " ${GREEN} DBGV=${DGREEN}n*|y ${RST}           -  Same as DEBUG_VERBOSE above."
+	@echo " ${GREEN} FT=${DGREEN}n*|y ${RST}             -  Same as FUNCTION_TRACE above."
+	@echo
+	@echo "${YELLOW} Miscellaneous cleanup targets: (all cleaning is done recursively)${RSR}"
+	@echo "${YELLOW}-------------------------------------------------------------------------------------------------------------------------${RST}"
+	@echo " ${GREEN} clean-host-tools ${RST} -  Clean all host (${HOST_ARCH}) build tools and related files from \$$O."
+	@echo " ${GREEN} clean-depends ${RST}    -  Clean all dependency files that was generated by ${LGREEN}\$$TOOLCHAIN${RST} at \$$O."
+	@echo " ${GREEN} clean-config ${RST}     -  Clean all configurations that was generated at \$$O."
+	@echo " ${GREEN} clean-debug ${RST}      -  Clean all debug files that was generated by the toolchain and checker at \$$O."
+	@echo " ${GREEN} clean-analysis ${RST}   -  Clean all analysis files that was generated by the toolchain at \$$O."
+	@echo " ${GREEN} clean-checkers ${RST}   -  Clean all static code checker output by ${LGREEN}\$$CHECKER${RST} at \$$O."
+	@echo " ${GREEN} clean-unit-tests ${RST} -  Prune (clean and remove directories of) all unit test directories at \$$O."
+	@echo " ${GREEN} clean-dirs ${RST}       -  Remove empty directories from \$$O."
+	@echo
+	@echo "${YELLOW} Special targets:${RST}"
+	@echo "${YELLOW}-------------------------------------------------------------------------------------------------------------------------${RST}"
+	@echo " ${GREEN} drivers ${RST}                -  Build kernel device drivers for \$$ARCH at \$$O (or \$$PWD/O/)."
+	@echo " ${GREEN} build-dlko-modules ${RST}     -  Build kernel runtime loadable modules for \$$ARCH at \$$O (or \$$PWD/O/)."
+	@echo " ${GREEN} build-firmwares ${RST}        -  Build firmwares at \$$O (or \$$PWD/O/)."
+	@echo " ${GREEN} build-host-tools ${RST}       -  Build all host tools required for building."
+	@echo " ${GREEN} install-kernel-headers ${RST} -  Install the Sybsilonii header files required for userspace."
+	@echo " ${GREEN} install-dlko-modules ${RST}   -  Install the kernel runtime loadable modules at \$$DESTDIR."
+	@echo " ${GREEN} install-host-tools ${RST}     -  Install host tools required for building."
+	@echo
+	@echo "${YELLOW} Informative targets:${RST}"
+	@echo "${YELLOW}-------------------------------------------------------------------------------------------------------------------------${RST}"
+	@echo " ${GREEN} print-version ${RST}              -  Show this version of Sybsilonii."
+	@echo " ${GREEN} print-copyright ${RST}            -  Show the short copyright notice of Sybsilonii."
+	@echo " ${GREEN} print-license ${RST}              -  Show license information of Sybsilonii."
+	@echo " ${GREEN} print-maintainers ${RST}          -  Show the maintainers’ names and emails."
+	@echo " ${GREEN} print-contributors ${RST}         -  Show the contributors’ names and emails."
+	@echo " ${GREEN} print-supported-archs ${RST}      -  Show the current supported architectures (PowerPC, ARM, x86, etc.)"
+	@echo " ${GREEN} print-supported-toolchains ${RST} -  Show the current supported toolchains (compilers, linkers, etc.)"
+	@echo " ${GREEN} print-supported-checkers ${RST}   -  Show the current supported static analysis tools."
+	@echo " ${GREEN} print-description ${RST}          -  A short description of the Sybsilonii MSSEC version ${VERSION}."
+	@echo " ${GREEN} help ARCH=${LGREEN}<A> ${RST}              -  Print help relevant for the architecture <A>."
+	@echo
+	@echo "${YELLOW} Code analysis generation targets:${RST}"
+	@echo "${YELLOW}-------------------------------------------------------------------------------------------------------------------------${RST}"
+	@echo " ${GREEN} analyze ${RST}   -  Generate code analysis with all defined and installed analysis tools."
+	@echo " ${GREEN} callgraph ${RST} -  Generate call-graph of C/C++ source code files."
+	@echo
+	@echo "${YELLOW} Building parameters and environment variables for target (cross-)compiling: (the values with (${GREEN}*${YELLOW}) are the default ones)${RST}"
+	@echo "${YELLOW}-------------------------------------------------------------------------------------------------------------------------${RST}"
+	@echo " ${LBLUE} ARCH ${RST}          -  Specify the target architecture (${LBLUE}`uname -m`${RST}) (see the ‘architectures/’ directory)."
+	@echo " ${LBLUE} CPU ${RST}           -  Optimize for a specific processor (see the ‘architectures/<ARCH>/processors’ directory)."
+	@echo " ${LBLUE} PLATFORM ${RST}      -  Choose a target platform instead of an architecture (see the ‘architectures/<ARCH>/platforms/’ directory)."
+	@echo " ${LBLUE} TOOLCHAIN ${RST}     -  Specify the toolchain to use (e.g. ${LBLUE}gcc${RST}, ${LBLUE}clang${RST}) (see ‘makedefs/toolchains/’)."
+	@echo " ${LBLUE} CHECKER ${RST}       -  Specify the static code analyzer to use (e.g. ${LBLUE}clang-check${RST}) (see ‘makedefs/checkers’)."
+	@echo " ${LBLUE} CROSS_COMPILE ${RST} -  Specify the toolchain’s commands prefix if supported by the toolchain (e.g. gcc)."
+	@echo " ${LBLUE} CC ${RST}            -  Specify the C compiler to use during build for the target."
+	@echo " ${LBLUE} CXX ${RST}           -  Specify the C++ compiler to use during build for the target."
+	@echo " ${LBLUE} CPP ${RST}           -  Specify the C/C++ preprocessor to use during build for the target."
+	@echo " ${LBLUE} LD ${RST}            -  Specify the C/C++ linker to use during build for the target."
+	@echo " ${LBLUE} AS ${RST}            -  Specify the assembler of the target processor to use."
+	@echo " ${LBLUE} AR ${RST}            -  Specify the librarian (archiver) to use."
+	@echo " ${LBLUE} RANLIB ${RST}        -  Specify the library (archive) index generator to use."
+	@echo " ${LBLUE} ELFCOPY ${RST}       -  Specify the ELF object editor and translator to use (${GREEN}*${RST}tools/binutils/elfcopy)."
+	@echo " ${LBLUE} ELFDUMP ${RST}       -  Specify the ELF object viewer program to use (${GREEN}*${RST}tools/binutils/elfdump)."
+	@echo " ${LBLUE} CFLAGS ${RST}        -  Specify additional C compiling tuning: Parameters and flags to pass to the C compiler."
+	@echo " ${LBLUE} CPPFLAGS ${RST}      -  Specify additional C++ compiling tuning: Parameters and flags to pass to the C++ compiler."
+	@echo " ${LBLUE} LDFLAGS ${RST}       -  Specify additional linking tuning: Parameters and flags to pass to the linker."
+	@echo " ${LBLUE} ASFLAGS ${RST}       -  Specify additional assembling tuning: Parameters and flags to pass to the assembler."
+	@echo
+	@echo "  (${UNDERLINE}NOTE: To pass a tool-specific flags define <TOOL>_FLAGS, e.g. CHECKER_FLAGS for the checker${RST})"
+	@echo
+	@echo "${YELLOW} Building parameters and environment variables for the local building host:${RST}"
+	@echo "${YELLOW}-------------------------------------------------------------------------------------------------------------------------${RST}"
+	@echo " ${LBLUE} HOST_CC ${RST}       -  Specify the C compiler to use when building utilities and applications for the host."
+	@echo " ${LBLUE} HOST_CXX ${RST}      -  Specify the C++ compiler to use when building utilities and applications for the host."
+	@echo " ${LBLUE} HOST_CPP ${RST}      -  Specify the C/C++ preprocessor to use when building utilities and applications for the host."
+	@echo " ${LBLUE} HOST_LD ${RST}       -  Specify the C/C++ linker to use when building utilities and applications for the host."
+	@echo " ${LBLUE} HOST_AS ${RST}       -  Specify the assembler for the host."
+	@echo " ${LBLUE} HOST_CFLAGS ${RST}   -  Specify additional host compiling tuning: Parameters and flags to pass to the host’s C compiler."
+	@echo " ${LBLUE} HOST_CPPFLAGS ${RST} -  Specify additional host compiling tuning: Parameters and flags to pass to the host’s C++ compiler."
+	@echo
+	@echo "${YELLOW} Building parameters for specific source code files:${RST}"
+	@echo "${YELLOW}-------------------------------------------------------------------------------------------------------------------------${RST}"
+	@echo " ${LBLUE} <file>${DBLUE}@${LBLUE}<\$$TOOLCHAIN>_CC_FLAGS ${RST}  -  Specify additional C compiling flags for <TOOLCHAIN> specifically for <file>."
+	@echo " ${LBLUE} <file>${DBLUE}@${LBLUE}<\$$TOOLCHAIN>_CXX_FLAGS ${RST} -  Specify additional C++ compiling flags for <TOOLCHAIN> specifically for <file>."
+	@echo " ${LBLUE} <file>${DBLUE}@${LBLUE}<\$$TOOLCHAIN>_CPP_FLAGS ${RST} -  Specify additional preprocessor flags for <TOOLCHAIN> specifically for <file>."
+	@echo " ${LBLUE} <file>${DBLUE}@${LBLUE}<\$$TOOLCHAIN>_LD_FLAGS ${RST}  -  Specify additional linking flags for <TOOLCHAIN> specifically for <file>."
+	@echo
+	@echo "  Example of use: ${LGREEN}memcpy.c@gcc_CC_FLAGS=-msse${RST} (will pass ‘-msse’ flag to the GCC compiler when compiling ‘memcpy.c’)"
+	@echo "                  ${LGREEN}example@clang_LD_FLAGS=-Z defs${RST} (will pass ‘-Z defs’ flag to the CLANG linker when linking ‘example’)"
+	@echo
+	@echo "  (${UNDERLINE}NOTE: Please see the parameter TOOLCHAIN above for description of <TOOLCHAIN> used here.${RST}"
+	@echo
+	@echo "${YELLOW} Main targets:${RST}"
+	@echo "${YELLOW}-------------------------------------------------------------------------------------------------------------------------${RST}"
+	@echo "  (no parameters)  -  Build and install Sybsilonii for ${LGREEN}\$$ARCH${RST} or ${LGREEN}\$$PLATFORM${RST} (see below) at \$$O (or \$$PWD/O/)."
+	@echo " ${GREEN} all ${RST}             -  Same as above."
+	@echo " ${GREEN} config ${RST}          -  Prepare a system configration base for the building process at \$$O/configurations."
+	@echo " ${GREEN} build ${RST}           -  Build Sybsilonii for ${LGREEN}\$$ARCH${RST} or ${LGREEN}\$$PLATFORM${RST} at \$$O (or \$$PWD/O/)."
+	@echo " ${GREEN} install ${RST}         -  Install the Sybsilonii for ${LGREEN}\$$ARCH${RST} or ${LGREEN}\$$PLATFORM${RST} at \$$O (or \$$PWD/O/)."
+	@echo " ${GREEN} check ${RST}           -  Perform static analysis check with ${LGREEN}\$$CHECKER${RST} without compiling anything."
+	@echo " ${GREEN} clean ${RST}           -  Clean all of the object and other compiled files."
+	@echo " ${GREEN} distclean ${RST}       -  Same as ‘clean’ but with more files such as dependency and configuration files."
+	@echo
+
+.endif # __${.PARSEDIR:tA}/${.PARSEFILE}__ = 1
+### Sof (EOF) ######################################################################################

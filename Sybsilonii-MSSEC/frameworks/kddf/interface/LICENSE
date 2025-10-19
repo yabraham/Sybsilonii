@@ -1,0 +1,49 @@
+
+ Copyright © 2015-2026 Yaniv Abraham-Rabinovitch <yaniv.abraham@yahoo.com>
+ All rights reserved.
+
+ Redistribution and use in source and binary forms, with or without
+ modification, are permitted provided that the following conditions
+ are met:
+
+  1) Redistributions of source code must retain the above copyright
+     notice, this list of conditions and the following disclaimer.
+  2) Redistributions in binary form must reproduce the above copyright
+     notice, this list of conditions and the following disclaimer in the
+     documentation and/or other materials provided with the distribution.
+  3) Any improvements, extensions, enhacements and modifications to this
+     codebase, excluding some of the code(*) under subsystems in the root
+     directory grant unlimited and perpetual rights to the maintainers of
+     this codebase ("Sybsilonii") to redistribute these changes as part of
+     the changed codebase ("Sybsilonii").
+
+ Although this is an open source project it is NOT a free software:
+ In order to use this software a donation, to at least one of the
+ non-profit organizations listed in the documentation directory's ORGANIZATIONS
+ file, must be made; however, the cost and the way to donate depends
+ on whether you are:
+
+   i)  An individual, in which case a one-time donation is satisfactory.
+   ii) A corporation, in which case a monthly donation is required.
+
+  (Those appearing in the documentation/ORGANIZATIONS file are organizations
+   that are committed to better the lives of both humans and animals.)
+
+ THIS SOFTWARE IS PROVIDED BY YANIV ABRAHAM AND CONTRIBUTORS “AS IS” AND
+ ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+ IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+ ARE DISCLAIMED.  IN NO EVENT SHALL YANIV ABRAHAM OR CONTRIBUTORS BE LIABLE
+ FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+ DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS
+ OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)
+ HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT
+ LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY
+ OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
+ SUCH DAMAGE.
+
+(*) The code that is not covered by this license terms is 3rd party code
+    which is the followings:
+    1. subsystems/acpi/acpica: Intel Advanced Configuration and Power Interface Component Architecture (ACPICA)
+       This code is licensed under the terms in subsystems/acpi/acpica/LICENSE.
+    2. subsystems/openfirmware: OpenFirmware
+

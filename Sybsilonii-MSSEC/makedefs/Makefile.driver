@@ -1,0 +1,56 @@
+.if !defined(__${.PARSEDIR:tA}/${.PARSEFILE}__)
+__${.PARSEDIR:tA}/${.PARSEFILE}__ = 1
+
+.include "${BASEDIR}/makedefs/config.mk"
+.include "${BASEDIR}/makedefs/console.mk"
+.include "${BASEDIR}/makedefs/architecture.mk"
+.include "${BASEDIR}/makedefs/toolchain.mk"
+
+${O}/drivers.asm:
+	@echo ${PROMPT_LINE_PREFIX}"${RST} ${GREEN}Collecting all device drivers modules in the subdirectory ${COMPILE_LEGEND_M}${GREEN}‘${FNCOLOR}${SUBDIR_NAME}${GREEN}’${COMPILE_LEGEND_T}${RST}${PROMPT_LINE_SUFFIX} "
+	${Q}for _subdir in ${SUBDIRS}; do																																\
+		${.MAKE} ${.CMDLINEFLAGS} -C $${_subdir} MASTER_EMBEDDED_KDRIVERS_FILE=${MASTER_EMBEDDED_KDRIVERS_FILE} add_subdir_kmodule &	\
+	done; wait
+
+.PHONY: prepare-environment
+prepare-environment:
+	${Q}${.MAKE} ${.CMDLINEFLAGS} -C ${BASEDIR}/kernel/driver ${.TARGET}
+
+.PHONY: prepare-sysroot
+prepare-sysroot:
+	@echo "${BWHITE} -> Preparing ${PRETTY_ARCH} drivers build environment in ${DRIVER_SYSROOT}${RST} -: "
+	${Q}${.MAKE} ${.CMDLINEFLAGS} -C ${BASEDIR}/kernel/driver ${.TARGET}
+
+.PHONY: sysroot-headers
+sysroot-headers:
+	@echo "${BWHITE} -> Installing driver framework headers for ${PRETTY_ARCH} in ${DRIVER_SYSROOT}${RST} -: "
+	${Q}${.MAKE} ${.CMDLINEFLAGS} -fmakedefs/Makefile.driver install-driverspace-headers SUPRESS_BEGIN_TARGET=1 SUPRESS_END_TARGET=1
+	@touch ${DRIVER_SYSROOT}/${INSTALL_DONE_FLAG}
+
+.PHONY: sysroot-libraries
+sysroot-libraries:
+	@echo "${BWHITE} -> Installing driver framework libraries for ${PRETTY_ARCH} in ${DRIVER_SYSROOT}${RST} -: "
+	${Q}${.MAKE} ${.CMDLINEFLAGS} -fmakedefs/Makefile.driver install-driverspace-libraries SYSROOT_LIBDIR=${DRIVER_SYSROOT}/lib SUPRESS_BEGIN_TARGET=1 SUPRESS_END_TARGET=1 ${verbose-stderr-redirect}
+
+.PHONY: install-driverspace-headers
+install-driverspace-headers:
+	${Q}mkdir -p ${DRIVER_SYSROOT}/include
+	${Q}${.MAKE} ${.CMDLINEFLAGS} -C ${BASEDIR}/kernel/driver ${.TARGET} SRC_INCDIR=${BASEDIR}/include/driverspace SYSROOT_INCDIR=${DRIVER_SYSROOT}/include
+	${Q}${.MAKE} ${.CMDLINEFLAGS} -C ${BASEDIR}/drivers ${.TARGET} SRC_INCDIR=${BASEDIR}/include/driverspace SYSROOT_INCDIR=${DRIVER_SYSROOT}/include
+	${Q}${.MAKE} ${.CMDLINEFLAGS} -C ${BASEDIR}/frameworks ${.TARGET} SRC_INCDIR=${BASEDIR}/include/driverspace SYSROOT_INCDIR=${DRIVER_SYSROOT}/include
+	${Q}${.MAKE} ${.CMDLINEFLAGS} -C ${BASEDIR}/library ${.TARGET} SRC_INCDIR=${BASEDIR}/include/driverspace SYSROOT_INCDIR=${DRIVER_SYSROOT}/include
+	${Q}${.MAKE} ${.CMDLINEFLAGS} -C ${BASEDIR}/architectures/${ARCH}/ ${.TARGET} SRC_INCDIR=${BASEDIR}/include/driverspace SYSROOT_INCDIR=${DRIVER_SYSROOT}/include
+	${Q}${.MAKE} ${.CMDLINEFLAGS} -C ${BASEDIR}/compilers ${.TARGET} SRC_INCDIR=${BASEDIR}/include/driverspace SYSROOT_INCDIR=${DRIVER_SYSROOT}/include
+
+.PHONY: install-driverspace-libraries
+install-driverspace-libraries:
+	${Q}mkdir -p ${DRIVER_SYSROOT}/lib
+	${Q}${.MAKE} ${.CMDLINEFLAGS} -C ${BASEDIR}/kernel/driver ${.TARGET} SYSROOT_LIBDIR=${DRIVER_SYSROOT}/lib
+	${Q}${.MAKE} ${.CMDLINEFLAGS} -C ${BASEDIR}/drivers ${.TARGET} SYSROOT_LIBDIR=${DRIVER_SYSROOT}/lib
+	${Q}${.MAKE} ${.CMDLINEFLAGS} -C ${BASEDIR}/frameworks ${.TARGET} SYSROOT_LIBDIR=${DRIVER_SYSROOT}/lib
+	${Q}${.MAKE} ${.CMDLINEFLAGS} -C ${BASEDIR}/library ${.TARGET} SYSROOT_LIBDIR=${DRIVER_SYSROOT}/lib
+	${Q}${.MAKE} ${.CMDLINEFLAGS} -C ${BASEDIR}/architectures/${ARCH}/ ${.TARGET} SYSROOT_LIBDIR=${DRIVER_SYSROOT}/lib
+	${Q}${.MAKE} ${.CMDLINEFLAGS} -C ${BASEDIR}/compilers ${.TARGET} SYSROOT_LIBDIR=${DRIVER_SYSROOT}/lib
+
+.endif # __${.PARSEDIR:tA}/${.PARSEFILE}__ = 1
+### Sof (EOF) ######################################################################################

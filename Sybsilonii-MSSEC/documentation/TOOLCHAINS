@@ -1,0 +1,5 @@
+make TOOLCHAIN=gcc ...     (compiling using the GNU GCC toolchain)
+make TOOLCHAIN=icc ...     (compiling using the Intel C/C++ compiler for x86-based systems)
+make TOOLCHAIN=ibmxlc ...  (compiling using the IBM XL C/C++ compiler)
+make TOOLCHAIN=clang ...   (compiling using the LLVM Clang toolchain DL from http://llvm.org/releases/download.html)
+make TOOLCHAIN=pcc ...     (compiling using the Portable C Compiler toolchain DL from http://pcc.ludd.ltu.se/downloads/)

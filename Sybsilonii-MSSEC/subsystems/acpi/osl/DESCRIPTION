@@ -1,0 +1,22 @@
+
+The ACPICA OS Services Layer (OSL)
+-------------------------------------------------------------------------------
+
+ The OS Services Layer (or OSL) operates as a translation service for requests
+ from the OS-independent ACPICA subsystem back to the host OS. The OSL implements
+ a generic set of OS service interfaces by using the primitives available from
+ the host OS.
+
+ The OS Services Layer provides operating system dependent implementations of the
+ predefined AcpiOs_* interfaces. These interfaces provide common operating system
+ services to the ACPICA Subsystem such as memory allocation, mutual exclusion,
+ hardware access, and I/O. The ACPICA Subsystem component uses these interfaces to
+ gain access to OS services in an OS-independent manner. Therefore, the OSL component
+ makes calls to the host operating system to implement the AcpiOs_* interfaces.
+
+ This subdirectory is the Sybsilonii implementation of the ACPICA OSL.
+
+ (The description above was taken from the “ACPI Component Architecture User Guide
+  and Programmer Reference, OS-Independent Kernel Subsystem, Debugger, and Utilities”
+  user guide from https://acpica.org.)
+

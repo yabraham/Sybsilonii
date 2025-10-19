@@ -1,0 +1,3 @@
+make CHECKER=clang ...        (check using the LLVM Clang compiler built-in static analyzer DL from http://clang.llvm.org/)
+make CHECKER=clang-check ...  (check using the LLVM Clang-check static analyzer DL from http://clang-analyzer.llvm.org/)
+make CHECKER=cppcheck ...     (check using the Cppcheck static analyzer DL from http://cppcheck.sourceforge.net)

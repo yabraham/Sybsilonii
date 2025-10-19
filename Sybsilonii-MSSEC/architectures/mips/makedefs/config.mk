@@ -1,0 +1,1 @@
+PRETTY_ARCH=MIPS 32bit

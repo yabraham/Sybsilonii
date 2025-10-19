@@ -1,0 +1,9 @@
+This is the global configuration links container for all supported architectures and platforms used to enable
+building Sybsilonii for a specific platform (e.g. board) without specifing, knowing or caring about
+the underlying hardware architecture of that platform.
+
+Place the platform-specific configuration link to the required platform in architectures/<ARCH>/platforms/
+in this directory in the form of <PLATFORM>_conflink.
+
+For example see Demonstration_conflink in this directory.
+

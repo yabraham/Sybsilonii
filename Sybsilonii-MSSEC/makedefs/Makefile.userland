@@ -1,0 +1,50 @@
+.if !defined(__${.PARSEDIR:tA}/${.PARSEFILE}__)
+__${.PARSEDIR:tA}/${.PARSEFILE}__ = 1
+
+.include "makedefs/config.mk"
+.include "makedefs/console.mk"
+.include "makedefs/architecture.mk"
+.include "makedefs/toolchain.mk"
+
+.PHONY: prepare-environment
+prepare-environment:
+	${Q}${.MAKE} ${.CMDLINEFLAGS} -C ${BASEDIR}/userland ${.TARGET}
+
+.PHONY: prepare-sysroot
+prepare-sysroot:
+	@echo "${BWHITE} -> Preparing ${PRETTY_ARCH} application build environment in ${USERLAND_SYSROOT}${RST} -: "
+	${Q}${.MAKE} ${.CMDLINEFLAGS} -C ${BASEDIR}/userland ${.TARGET}
+
+.PHONY: sysroot-headers
+sysroot-headers:
+	@echo "${BWHITE} -> Installing system headers for applications on ${PRETTY_ARCH} in ${USERLAND_SYSROOT}${RST} -: "
+	${Q}${.MAKE} ${.CMDLINEFLAGS} -fmakedefs/Makefile.userland install-sysroot-headers SUPRESS_BEGIN_TARGET=1 SUPRESS_END_TARGET=1 ${verbose-redirect}
+	${Q}touch ${USERLAND_SYSROOT}/${INSTALL_DONE_FLAG}
+
+.PHONY: sysroot-libraries
+sysroot-libraries:
+	@echo "${BWHITE} -> Installing system libraries for applications on ${PRETTY_ARCH} in ${USERLAND_SYSROOT}${RST} -: "
+	${Q}${.MAKE} ${.CMDLINEFLAGS} -fmakedefs/Makefile.userland install-sysroot-libraries SYSROOT_LIBDIR=${USERLAND_SYSROOT}/lib SUPRESS_BEGIN_TARGET=1 SUPRESS_END_TARGET=1 ${verbose-stderr-redirect}
+
+.PHONY: install-sysroot-headers
+install-sysroot-headers: TOOLCHAIN_install-sysroot-headers
+	${Q}mkdir -p ${USERLAND_SYSROOT}/include
+	${Q}${.MAKE} ${.CMDLINEFLAGS} -C ${BASEDIR}/userland ${.TARGET} SRC_INCDIR=${BASEDIR}/include/userland SYSROOT_INCDIR=${USERLAND_SYSROOT}/include
+	${Q}${.MAKE} ${.CMDLINEFLAGS} -C ${BASEDIR}/frameworks ${.TARGET} SRC_INCDIR=${BASEDIR}/include/userland SYSROOT_INCDIR=${USERLAND_SYSROOT}/include
+	${Q}${.MAKE} ${.CMDLINEFLAGS} -C ${BASEDIR}/library ${.TARGET} SRC_INCDIR=${BASEDIR}/include/userland SYSROOT_INCDIR=${USERLAND_SYSROOT}/include
+	${Q}${.MAKE} ${.CMDLINEFLAGS} -C ${BASEDIR}/architectures/${ARCH}/ ${.TARGET} SRC_INCDIR=${BASEDIR}/include/userland SYSROOT_INCDIR=${USERLAND_SYSROOT}/include
+
+.PHONY: install-sysroot-libraries
+install-sysroot-libraries: TOOLCHAIN_install-sysroot-libraries
+	${Q}mkdir -p ${USERLAND_SYSROOT}/lib
+	${Q}${.MAKE} ${.CMDLINEFLAGS} -C ${BASEDIR}/userland ${.TARGET} SYSROOT_LIBDIR=${USERLAND_SYSROOT}/lib
+	${Q}${.MAKE} ${.CMDLINEFLAGS} -C ${BASEDIR}/frameworks ${.TARGET} SYSROOT_LIBDIR=${USERLAND_SYSROOT}/lib
+	${Q}${.MAKE} ${.CMDLINEFLAGS} -C ${BASEDIR}/library ${.TARGET} SYSROOT_LIBDIR=${USERLAND_SYSROOT}/lib
+	${Q}${.MAKE} ${.CMDLINEFLAGS} -C ${BASEDIR}/architectures/${ARCH}/ ${.TARGET} SYSROOT_LIBDIR=${USERLAND_SYSROOT}/lib
+
+.PHONY: builtin-userland
+builtin-userland:
+	${Q}${.MAKE} ${.CMDLINEFLAGS} -C ${BASEDIR}/userland ${.TARGET}
+
+.endif # __${.PARSEDIR:tA}/${.PARSEFILE}__ = 1
+### Sof (EOF) ######################################################################################

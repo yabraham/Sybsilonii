@@ -1,0 +1,8 @@
+Software interrupt framework
+----------------------------------------------------------------------------------------.
+  The software interrupt framework is a generic software-triggered interrupt mechanism
+  for event-based callback calling mechanism.
+  The framework allows for dynamic registration of software interrupts for loadable
+  kernel code, drivers and protocol stacks, prioritization and fair queueing of
+  software interrupts, and allows machine-dependent optimizations to enhance the
+  performance.

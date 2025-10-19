@@ -1,0 +1,141 @@
+
+Advanced Configuration and Power Interface (ACPI)
+------------------------------------------------------------------------------------------
+
+    ACPI establishes industry-standard interfaces enabling OS-directed configuration,
+ power management, and thermal management of mobile, desktop, and server platforms.
+    The Advanced Configuration and Power Interface (ACPI) specification was developed
+ to establish industry common interfaces enabling robust operating system (OS)-directed
+ motherboard device configuration and power management of both devices and entire
+ systems. ACPI is the key element in Operating System-directed configuration and Power
+ Management (OSPM).
+   The interfaces and OSPM concepts defined within this specification are suitable to
+ all classes of computers including (but not limited to) desktop, mobile, workstation,
+ and server machines. From a power management perspective, OSPM/ACPI promotes the concept
+ that systems should conserve energy by transitioning unused devices into lower power
+ states including placing the entire system in a low-power state (sleeping state) when
+ possible.
+
+    ACPI is the key element in implementing OSPM. ACPI-defined interfaces are intended
+ for wide adoption to encourage hardware and software vendors to build ACPI-compatible
+ (and, thus, OSPM-compatible) implementations.
+ [Some of] The principal goals of ACPI and OSPM are to:
+
+ 1. Enable all computer systems to implement motherboard configuration and power
+    management functions, using appropriate cost/function tradeoffs.
+   • Computer systems include (but are not limited to) desktop, mobile, workstation,
+     and server machines.
+   • Machine implementers have the freedom to implement a wide range of solutions,
+     from the very simple to the very aggressive, while still maintaining full OS
+     support.
+   • Wide implementation of power management will make it practical and compelling
+     for applications to support and exploit it. It will make new uses of PCs practical
+     and existing uses of PCs more economical.
+
+ 2. Enhance power management functionality and robustness.
+   • Power management policies too complicated to implement in platform firmware can be
+     implemented and supported in the OS, allowing inexpensive power managed hardware to
+     support very elaborate power management policies.
+   • Gathering power management information from users, applications, and the hardware
+     together into the OS will enable better power management decisions and execution.
+   • Unification of power management algorithms in the OS will reduce conflicts between
+     the firmware and OS and will enhance reliability.
+
+ The ACPI specification defines:
+
+ • System address map reporting interfaces
+ • ACPI System Description Tables
+ • Root System Description Pointer (RSDP)
+ • System Description Table Header
+ • Root System Description Table (RSDT)
+ • Fixed ACPI Description Table (FADT)
+ • Firmware ACPI Control Structure (FACS)
+ • Differentiated System Description Table (DSDT)
+ • Secondary System Description Table (SSDT)
+ • Multiple APIC Description Table (MADT)
+ • Smart Battery Table (SBST)
+ • Extended System Description Table (XSDT)
+ • Embedded Controller Boot Resources Table (ECDT)
+ • System Resource Affinity Table (SRAT)
+ • System Locality Information Table (SLIT)
+ • Corrected Platform Error Polling Table (CPEP)
+ • Maximum System Characteristics Table (MSCT)
+ • ACPI RAS FeatureTable (RASF)
+ • Memory Power StateTable (MPST)
+ • Platform Memory Topology Table (PMTT)
+ • Boot Graphics Resource Table (BGRT)
+ • Firmware Performance Data Table (FPDT)
+ • Generic Timer Description Table (GTDT)
+ • ACPI-defined Fixed Registers Interfaces
+ • Power management timer control/status
+ • Power or sleep button with S5 override
+ • Real time clock wakeup alarm control/status
+ • SCI /SMI routing control/status for Power Management and General-purpose events
+ • System power state controls (sleeping/wake control)
+ • Processor power state control (C states)
+ • Processor throttling control/status
+ • Processor performance state control/status
+ • General-purpose event control/status
+ • Global Lock control/status
+ • System Reset control
+ • Embedded Controller control/status
+ • SMBus Host Controller (HC) control/status
+ • Smart Battery Subsystem
+ • ACPI-defined Generic Register Interfaces and object definitions in the ACPI Namespace
+ • General-purpose event processing
+ • Motherboard device identification, configuration, and insertion/removal
+ • Thermal zones
+ • Power resource control
+ • Device power state control
+ • System power state control
+ • System indicators
+ • Devices and device controls:
+    - Processor
+    - Control Method Battery
+    - Smart Battery Subsystem
+    - Mobile Lid
+    - Power or sleep button with S5 override (also possible in fixed space)
+    - Embedded controller
+    - Fan
+    - Generic Bus Bridge
+    - ATA Controller
+    - Floppy Controller
+    - GPE Block
+    - Module
+    - Memory
+ • Global Lock related interfaces
+ • ACPI Event programming model
+ • ACPI-defined Platform Firmware Responsibilities
+ • ACPI-defined State Definitions:
+    - Global system power states (G-states, S0, S5)
+    - System sleeping states (S-states S1-S4)
+    - Device power states (D-states)
+    - Processor power states (C-states)
+    - Device and processor performance states (P-states)
+
+ (The description above was taken from "Advanced Configuration and Power Interface
+  Specification" version 6.2, May 2017)
+
+    The ACPICA Subsystem implements the low level or fundamental aspects of the
+ ACPI specification. Included are an AML parser/interpreter, ACPI namespace
+ management, ACPI table and device support, and event handling. Since the
+ ACPICA subsystem provides low-level system services, it also requires low-level
+ operating system services such as memory management, synchronization, scheduling,
+ and I/O.
+    To allow the ACPICA Subsystem to easily interface to any operating system that
+ provides such services, an Operating System Services Layertranslates ACPICA-to-OS
+ requests into the system calls provided by the host operating system.
+ The OS Services Layer is the only component of the ACPICAthat contains code that
+ is specific to a host operating system.
+
+ (The description above was taken from the "ACPI Component Architecture User Guide
+  and Programmer Reference, OS-Independent Kernel Subsystem, Debugger, and Utilities"
+  user guide from https://acpica.org.)
+
+The following subdirectories are part of the Sybsilonii ACPI:
+-------------------------------------------------------------------------------
+ acpica - The Intel(R) ACPICA implementation mostly as provided by Intel.
+ osl    - The required OS interface layer (OSL, aka service layer) implementation
+          for the Sybsilonii operating system.
+ osapi  - Kernel utilitity code and wrappers over ACPICA service functions.
+

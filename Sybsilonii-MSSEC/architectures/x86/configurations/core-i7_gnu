@@ -1,0 +1,24 @@
+ ###################################################################################################
+ ##                                                                                               ##
+ ##             _.: Sybsilonii- Management Software System for Embedded Computers :._             ##
+ ##  ___________________________________________________________________________________________  ##
+ ##                                                                                               ##
+ ##  Configuration file for Intel Core i7 CPU                                                     ##
+ ##                                                                                               ##
+ ##  This file was typeset in ASCII (ANSI3.4-1968) character set.                                 ##
+ ##  Please refer to the LICENSE file in the top-level directory for license information.         ##
+ ##                                                                                               ##
+ ###################################################################################################
+
+section system "Architecture"
+
+section system "Compiler and other Toolchain Configuration"
+toolchain gnu # The GNU Compiler Collection
+option TOOLCHAIN_CC_FLAGS -mtune=corei7 -march=corei7
+option TOOLCHAIN_CXX_FLAGS -mtune=corei7 -march=corei7,+mmx,sse,sse2,sse3,ssse3,sse4.1,sse4.2,sse4
+option TOOLCHAIN_CPP_FLAGS
+option TOOLCHAIN_AS_FLAGS -mtune=corei7 -march=corei7,+mmx,sse,sse2,sse3,ssse3,sse4.1,sse4.2,sse4
+option TOOLCHAIN_LD_FLAGS
+
+
+

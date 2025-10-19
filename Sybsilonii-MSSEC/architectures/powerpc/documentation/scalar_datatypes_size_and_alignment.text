@@ -1,0 +1,74 @@
+
+ Size and natural alignment of the scalar data types for PowerPC 32bit:
+-----------------------------------------------------------------------------
+
+ .---------------------------------------------------.
+ | Data type           | Size (bytes)   | Alignment  |
+ |===================================================|
+ | _Bool               |   1            | byte       |
+ | bool                |   1            | byte       |
+ |---------------------------------------------------|
+ | unsigned char       |   1            | byte       |
+ | signed char         |   1            | byte       |
+ | char                |   1            | byte       |
+ |---------------------------------------------------|
+ | unsigned short      |   2            | halfword   |
+ | signed short        |   2            | halfword   |
+ | short               |   2            | halfword   |
+ |---------------------------------------------------|
+ | unsigned int        |   4            | word       |
+ | signed int          |   4            | word       |
+ | int                 |   4            | word       |
+ |---------------------------------------------------|
+ | unsigned long       |   4            | word       |
+ | signed long         |   4            | word       |
+ | long                |   4            | word       |
+ |---------------------------------------------------|
+ | unsigned long long  |   8            | doubleword |
+ | signed long long    |   8            | doubleword |
+ | long long           |   8            | doubleword |
+ |---------------------------------------------------|
+ | float               |   4            | word       |
+ | double              |   8            | doubleword |
+ | long double         |  16            | quadword   |
+ |---------------------------------------------------|
+ | pointer             |   4            | word       |
+ .---------------------------------------------------.
+
+
+ Size and natural alignment of the scalar data types for PowerPC 64bit:
+-----------------------------------------------------------------------------
+
+ .---------------------------------------------------.
+ | Data type           | Size (bytes)   | Alignment  |
+ |===================================================|
+ | _Bool               |   1            | byte       |
+ | bool                |   1            | byte       |
+ |---------------------------------------------------|
+ | unsigned char       |   1            | byte       |
+ | signed char         |   1            | byte       |
+ | char                |   1            | byte       |
+ |---------------------------------------------------|
+ | unsigned short      |   2            | halfword   |
+ | signed short        |   2            | halfword   |
+ | short               |   2            | halfword   |
+ |---------------------------------------------------|
+ | unsigned int        |   4            | word       |
+ | signed int          |   4            | word       |
+ | int                 |   4            | word       |
+ |---------------------------------------------------|
+ | unsigned long       |   8            | doubleword |
+ | signed long         |   8            | doubleword |
+ | long                |   8            | doubleword |
+ |--------------------------------------- -----------|
+ | unsigned long long  |   8            | doubleword |
+ | signed long long    |   8            | doubleword |
+ | long long           |   8            | doubleword |
+ |---------------------------------------------------|
+ | float               |   4            | word       |
+ | double              |   8            | doubleword |
+ | long double         |  16            | quadword   |
+ |---------------------------------------------------|
+ | pointer             |   8            | doubleword |
+ .---------------------------------------------------.
+
